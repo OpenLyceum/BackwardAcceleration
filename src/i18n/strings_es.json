@@ -2,7 +2,7 @@
   "title": "Aceleración hacia atrás",
   "screens": {
     "lab": "Laboratorio",
-    "smartCart": "Smart Cart"
+    "smartCart": "Carrito inteligente"
   },
   "experiments": {
     "A": "A · Pendiente suave (4 cm)",
@@ -82,7 +82,7 @@
     "signZero": "0",
     "signNegative": "−",
     "signUnanswered": "?",
-    "smartCart": "Smart Cart",
+    "smartCart": "Carrito inteligente",
     "connect": "Conectar",
     "disconnect": "Desconectar",
     "notConnected": "No conectado",

@@ -2,7 +2,7 @@
   "title": "Accélération à rebours",
   "screens": {
     "lab": "Labo",
-    "smartCart": "Smart Cart"
+    "smartCart": "Chariot intelligent"
   },
   "experiments": {
     "A": "A · Pente douce (4 cm)",
@@ -82,7 +82,7 @@
     "signZero": "0",
     "signNegative": "−",
     "signUnanswered": "?",
-    "smartCart": "Smart Cart",
+    "smartCart": "Chariot intelligent",
     "connect": "Connecter",
     "disconnect": "Déconnecter",
     "notConnected": "Non connecté",
