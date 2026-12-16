@@ -42,8 +42,9 @@ is `−(g sinθ + μ g cosθ)`, coming down `−(g sinθ − μ g cosθ)` — sl
 magnitude, exactly as a real track shows.
 
 **Launch.** "Release from rest" sets `u = 0`. "Push" gives the cart the chosen speed
-in the chosen direction (toward the cart's +x or −x) at t = 0: the push itself is
-not simulated, because the handout graphs only the motion after the hand lets go.
+(0.1–1.5 m/s; presets use 0.8 m/s for C/D and 0.7 m/s for E) in the chosen direction
+(toward the cart's +x or −x) at t = 0: the push itself is not simulated, because the
+handout graphs only the motion after the hand lets go.
 
 **End of a run.** The cart reaching the bumper (low end), being caught at the raised
 end, coming to rest for 0.4 s, the Catch button, or 20 s.
@@ -60,7 +61,8 @@ Both screens then compute, from the positions inside the release→catch window 
 - **velocity** — slope of a least-squares line through 5 samples (0.1 s) centred on
   each sample;
 - **acceleration** — the same, applied to the velocity, over 11 samples (0.2 s).
-  Preferences → Simulation offers 5 / 11 / 21; query parameters allow any odd window.
+  Preferences → Simulation offers 5 / 11 / 21; query parameters allow any odd window
+  from 3 to 41 samples (and `smartCartPeriod` allows 10–100 ms, default 20 ms).
 
 Acceleration is never read from the cart's accelerometer: at rest on an incline it
 reads g·sinθ, which is not the kinematic acceleration the lab asks about.
