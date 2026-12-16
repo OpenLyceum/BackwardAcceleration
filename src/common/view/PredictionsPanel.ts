@@ -75,6 +75,7 @@ export class PredictionsPanel extends BackwardAccelerationPanel {
 
     const eraseButton = (label: typeof labels.eraseIndividualStringProperty, listener: () => void) =>
       new RectangularPushButton({
+        accessibleName: label,
         ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
         content: new Text(label, {
           font: FONT,

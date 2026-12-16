@@ -52,6 +52,7 @@ export class RecordingPanel extends BackwardAccelerationPanel {
       listener: () => (model.isRecordingProperty.value ? model.stop() : model.record()),
     });
     const clearButton = new RectangularPushButton({
+      accessibleName: labels.clearRunStringProperty,
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(labels.clearRunStringProperty, {
         font: FONT,
@@ -82,6 +83,7 @@ export class RecordingPanel extends BackwardAccelerationPanel {
       BACKWARD_ACCELERATION_CHECKBOX_OPTIONS,
     );
     const autoTrimButton = new RectangularPushButton({
+      accessibleName: labels.autoTrimStringProperty,
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(labels.autoTrimStringProperty, {
         font: FONT,
