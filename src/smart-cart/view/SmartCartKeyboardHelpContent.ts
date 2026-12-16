@@ -8,6 +8,7 @@
 
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpIconFactory,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
@@ -24,6 +25,9 @@ export class SmartCartKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
         KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(),
       ),
     ]);
-    super([markerSection], [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })]);
+    super(
+      [markerSection, new ComboBoxKeyboardHelpSection()],
+      [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
+    );
   }
 }

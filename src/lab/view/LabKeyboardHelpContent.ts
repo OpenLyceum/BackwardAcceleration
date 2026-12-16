@@ -8,6 +8,7 @@
 
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpIconFactory,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
@@ -33,8 +34,8 @@ export class LabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
     ]);
 
     super(
-      [cartSection, new SliderControlsKeyboardHelpSection()],
-      [new TimeControlsKeyboardHelpSection(), new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
+      [cartSection, new SliderControlsKeyboardHelpSection(), new TimeControlsKeyboardHelpSection()],
+      [new ComboBoxKeyboardHelpSection(), new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
     );
   }
 }
