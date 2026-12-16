@@ -159,6 +159,15 @@
       "releaseMarker": "Repère du lâcher",
       "catchMarker": "Repère de l'arrêt",
       "markerHelp": "Utilisez les flèches gauche et droite pour déplacer le repère dans le temps."
+    },
+    "responses": {
+      "runStarted": "Chariot lancé. L'essai commence.",
+      "cartReturned": "Chariot replacé à sa position de départ.",
+      "checkAnswersChecked": "Vérification des signes prédits avec l'essai mesuré.",
+      "checkAnswersUnchecked": "Marques de vérification des signes masquées.",
+      "recordingStarted": "Enregistrement démarré.",
+      "recordingStopped": "Enregistrement arrêté.",
+      "runCleared": "Essai enregistré effacé."
     }
   },
   "keyboardHelp": {

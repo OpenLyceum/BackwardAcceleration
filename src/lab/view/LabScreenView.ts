@@ -18,6 +18,7 @@ import { HBox, Node, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import BackwardAccelerationColors from "../../BackwardAccelerationColors.js";
 import { CONTROL_PANEL_WIDTH, MIDDLE_COLUMN_WIDTH, SCREEN_VIEW_MARGIN } from "../../BackwardAccelerationConstants.js";
 import {
@@ -57,6 +58,7 @@ export class LabScreenView extends ScreenView {
 
     const labels = StringManager.getInstance().getLabels();
     const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const responses = StringManager.getInstance().getA11yResponses();
     const bounds = this.layoutBounds;
     const top = bounds.minY + SCREEN_VIEW_MARGIN / 2;
     const left = bounds.minX + SCREEN_VIEW_MARGIN;
@@ -100,6 +102,7 @@ export class LabScreenView extends ScreenView {
       }),
       enabledProperty: new DerivedProperty([model.runStateProperty], (state) => state !== RunState.RUNNING),
       accessibleName: a11y.goStringProperty,
+      accessibleContextResponse: responses.runStartedStringProperty,
       listener: () => model.go(),
     });
     const catchButton = new RectangularPushButton({
@@ -113,6 +116,7 @@ export class LabScreenView extends ScreenView {
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: buttonText(labels.returnCartStringProperty, MIDDLE_COLUMN_WIDTH - 30),
       accessibleName: a11y.returnCartStringProperty,
+      accessibleContextResponse: responses.cartReturnedStringProperty,
       listener: () => model.returnCart(),
     });
 
@@ -206,11 +210,20 @@ export class LabScreenView extends ScreenView {
     trackNode.left = middleColumn.right + COLUMN_SPACING;
     trackNode.bottom = bounds.maxY - SCREEN_VIEW_MARGIN;
 
-    const statusText = new Text(createRunStatusProperty(model), {
+    const runStatusProperty = createRunStatusProperty(model);
+    const statusText = new Text(runStatusProperty, {
       font: STATUS_FONT,
       fill: BackwardAccelerationColors.textColorProperty,
     });
     statusText.maxWidth = bounds.maxX - SCREEN_VIEW_MARGIN - (middleColumn.right + COLUMN_SPACING);
+
+    const runEndUtterance = new Utterance();
+    model.runStateProperty.lazyLink((state) => {
+      if (state === RunState.FINISHED) {
+        runEndUtterance.alert = runStatusProperty.value;
+        this.addAccessibleContextResponse(runEndUtterance);
+      }
+    });
 
     const resetAllButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,

@@ -116,6 +116,11 @@ export class StringManager {
     return stringProperties.a11y.controls;
   }
 
+  /** Accessible context responses announced on main interactions. */
+  public getA11yResponses() {
+    return stringProperties.a11y.responses;
+  }
+
   /** Keyboard-help dialog section and row labels. */
   public getKeyboardHelp() {
     return stringProperties.keyboardHelp;

@@ -16,6 +16,7 @@ import { DerivedProperty, DynamicProperty, Multilink, type TProperty, type TRead
 import { GridBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import BackwardAccelerationColors from "../../BackwardAccelerationColors.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../BackwardAccelerationButtonOptions.js";
@@ -41,6 +42,8 @@ export class SignTableNode extends BackwardAccelerationPanel {
   public constructor(notebook: PredictionNotebook, runs: RunLibrary, width: number) {
     const labels = StringManager.getInstance().getLabels();
     const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const responses = StringManager.getInstance().getA11yResponses();
+    const cellUtterance = new Utterance();
     const textFill = BackwardAccelerationColors.textColorProperty;
 
     const tableProperty = new DerivedProperty([runs.experimentProperty], (experiment) =>
@@ -112,7 +115,7 @@ export class SignTableNode extends BackwardAccelerationPanel {
             .replace("{{phase}}", phaseName)
             .replace("{{answer}}", wordFor(answer, plus, zero, minus, unanswered)),
       );
-      const button = new RectangularPushButton({
+      const button: RectangularPushButton = new RectangularPushButton({
         ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
         content: new Text(symbolProperty, { font: CELL_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
         minWidth: CELL_WIDTH,
@@ -120,7 +123,11 @@ export class SignTableNode extends BackwardAccelerationPanel {
         yMargin: SIGN_TABLE_NODE_SETTINGS.BUTTON_Y_MARGIN,
         accessibleName: accessibleNameProperty,
         accessibleHelpText: a11y.signCellHelpStringProperty,
-        listener: () => SignTable.cycle(cellProperty),
+        listener: () => {
+          SignTable.cycle(cellProperty);
+          cellUtterance.alert = accessibleNameProperty.value;
+          button.addAccessibleContextResponse(cellUtterance);
+        },
       });
       const mark = new Text("", { font: MARK_FONT });
       return { button, mark };
@@ -179,7 +186,11 @@ export class SignTableNode extends BackwardAccelerationPanel {
         fill: textFill,
         maxWidth: width - SIGN_TABLE_NODE_SETTINGS.CHECKBOX_MAX_WIDTH_OFFSET,
       }),
-      BACKWARD_ACCELERATION_CHECKBOX_OPTIONS,
+      {
+        ...BACKWARD_ACCELERATION_CHECKBOX_OPTIONS,
+        accessibleContextResponseChecked: responses.checkAnswersCheckedStringProperty,
+        accessibleContextResponseUnchecked: responses.checkAnswersUncheckedStringProperty,
+      },
     );
     const noRunText = new Text(labels.noRunToCheckStringProperty, {
       font: new PhetFont(SIGN_TABLE_NODE_SETTINGS.NO_RUN_TEXT_FONT_SIZE),

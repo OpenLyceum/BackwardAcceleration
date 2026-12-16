@@ -13,6 +13,7 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import BackwardAccelerationColors from "../../BackwardAccelerationColors.js";
 import {
   FLAT_PANEL_PUSH_BUTTON_OPTIONS,
@@ -32,6 +33,7 @@ export class RecordingPanel extends BackwardAccelerationPanel {
   public constructor(model: SmartCartModel, width: number) {
     const labels = StringManager.getInstance().getLabels();
     const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const responses = StringManager.getInstance().getA11yResponses();
     const innerWidth = width - 24;
     const fill = BackwardAccelerationColors.textColorProperty;
 
@@ -53,6 +55,7 @@ export class RecordingPanel extends BackwardAccelerationPanel {
     });
     const clearButton = new RectangularPushButton({
       accessibleName: labels.clearRunStringProperty,
+      accessibleContextResponse: responses.runClearedStringProperty,
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(labels.clearRunStringProperty, {
         font: FONT,
@@ -60,6 +63,14 @@ export class RecordingPanel extends BackwardAccelerationPanel {
         maxWidth: RECORDING_PANEL_SETTINGS.CLEAR_BUTTON_MAX_WIDTH,
       }),
       listener: () => model.clear(),
+    });
+
+    const recordingUtterance = new Utterance();
+    model.isRecordingProperty.lazyLink((recording) => {
+      recordingUtterance.alert = recording
+        ? responses.recordingStartedStringProperty.value
+        : responses.recordingStoppedStringProperty.value;
+      recordButton.addAccessibleContextResponse(recordingUtterance);
     });
 
     const recordingText = new Text("", { font: FONT, fill, maxWidth: innerWidth });

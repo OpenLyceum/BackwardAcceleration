@@ -159,6 +159,15 @@
       "releaseMarker": "Marcador de la suelta",
       "catchMarker": "Marcador de la atrapada",
       "markerHelp": "Use las flechas izquierda y derecha para mover el marcador en el tiempo."
+    },
+    "responses": {
+      "runStarted": "Carrito soltado. La corrida ha comenzado.",
+      "cartReturned": "Carrito regresado a su posición inicial.",
+      "checkAnswersChecked": "Comprobando las predicciones de signos con la corrida medida.",
+      "checkAnswersUnchecked": "Marcas de comprobación de signos ocultadas.",
+      "recordingStarted": "Grabación iniciada.",
+      "recordingStopped": "Grabación detenida.",
+      "runCleared": "Corrida grabada borrada."
     }
   },
   "keyboardHelp": {

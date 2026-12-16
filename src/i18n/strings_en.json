@@ -159,6 +159,15 @@
       "releaseMarker": "Release marker",
       "catchMarker": "Catch marker",
       "markerHelp": "Use the left and right arrow keys to move the marker in time."
+    },
+    "responses": {
+      "runStarted": "Cart released. Run started.",
+      "cartReturned": "Cart returned to its starting position.",
+      "checkAnswersChecked": "Checking sign predictions against the measured run.",
+      "checkAnswersUnchecked": "Sign prediction check marks hidden.",
+      "recordingStarted": "Recording started.",
+      "recordingStopped": "Recording stopped.",
+      "runCleared": "Recorded run cleared."
     }
   },
   "keyboardHelp": {
