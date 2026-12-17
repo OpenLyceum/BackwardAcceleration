@@ -74,6 +74,12 @@ equivalent** (each cell is a button announcing quantity, phase and answer).
 
 ## Compliance carve-outs
 
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - `TimeModel` removed: the Lab model keeps its own run clock (sampling on a 20 ms grid
   inside 1 ms physics substeps); the Smart Cart screen has no clock.
 - `pasco-ble` is appended after the shared dependency block (same pin as CartCollisions).
