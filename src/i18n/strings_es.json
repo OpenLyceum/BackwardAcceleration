@@ -103,6 +103,13 @@
     "catchMarker": "atrapada",
     "releaseMarker": "suelta"
   },
+  "keyboardHelp": {
+    "cartHeading": "Mover el carrito",
+    "moveCart": "Mover el carrito a lo largo de la pista",
+    "moveCartSlowly": "Mover el carrito despacio",
+    "markersHeading": "Marcadores de suelta y atrapada",
+    "moveMarker": "Mover el marcador en el tiempo"
+  },
   "a11y": {
     "lab": {
       "screenSummary": {
@@ -126,56 +133,51 @@
       "noRun": "Aún no hay corridas grabadas.",
       "runPattern": "La última corrida duró {{value}} segundos."
     },
-    "controls": {
-      "experiment": "Experimento",
-      "inclineHeight": "Altura de la pendiente",
-      "brake": "Freno",
-      "arrowDirection": "Sentido de la flecha más x del carrito",
-      "startMode": "Cómo arranca el carrito",
-      "pushDirection": "Sentido del empujón",
-      "pushSpeed": "Rapidez cuando la mano suelta",
-      "go": "Soltar o empujar el carrito",
-      "returnCart": "Regresar el carrito a su inicio",
-      "catch": "Atrapar el carrito",
-      "cart": "Posición inicial del carrito",
-      "cartHelp": "Use las flechas del teclado para mover el carrito a lo largo de la pista antes de una corrida.",
-      "velocityGraph": "Gráfica de velocidad contra tiempo",
-      "accelerationGraph": "Gráfica de aceleración contra tiempo",
-      "graphHelp": "Active el dibujo en el panel Predicciones y arrastre sobre la gráfica para trazar. La tabla de signos es la forma de dar una predicción con el teclado.",
-      "zoomInTime": "Acercar el tiempo",
-      "zoomOutTime": "Alejar el tiempo",
-      "zoomInValue": "Acercar el eje vertical",
-      "zoomOutValue": "Alejar el eje vertical",
-      "drawMode": "Dibujo en las gráficas",
-      "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
-      "signCellHelp": "Presione para pasar por más, cero, menos y sin respuesta.",
-      "unanswered": "sin respuesta",
-      "positive": "positiva",
-      "zero": "cero",
-      "negative": "negativa",
-      "connect": "Conectar o desconectar el Smart Cart",
-      "changeSign": "Cambiar el signo de la posición del Smart Cart",
-      "record": "Grabar o detener una corrida",
-      "releaseMarker": "Marcador de la suelta",
-      "catchMarker": "Marcador de la atrapada",
-      "markerHelp": "Use las flechas izquierda y derecha para mover el marcador en el tiempo."
-    },
-    "responses": {
-      "runStarted": "Carrito soltado. La corrida ha comenzado.",
-      "cartReturned": "Carrito regresado a su posición inicial.",
-      "checkAnswersChecked": "Comprobando las predicciones de signos con la corrida medida.",
-      "checkAnswersUnchecked": "Marcas de comprobación de signos ocultadas.",
-      "recordingStarted": "Grabación iniciada.",
-      "recordingStopped": "Grabación detenida.",
-      "runCleared": "Corrida grabada borrada."
+    "common": {
+      "controls": {
+        "experiment": "Experimento",
+        "inclineHeight": "Altura de la pendiente",
+        "brake": "Freno",
+        "arrowDirection": "Sentido de la flecha más x del carrito",
+        "startMode": "Cómo arranca el carrito",
+        "pushDirection": "Sentido del empujón",
+        "pushSpeed": "Rapidez cuando la mano suelta",
+        "go": "Soltar o empujar el carrito",
+        "returnCart": "Regresar el carrito a su inicio",
+        "catch": "Atrapar el carrito",
+        "cart": "Posición inicial del carrito",
+        "cartHelp": "Use las flechas del teclado para mover el carrito a lo largo de la pista antes de una corrida.",
+        "velocityGraph": "Gráfica de velocidad contra tiempo",
+        "accelerationGraph": "Gráfica de aceleración contra tiempo",
+        "graphHelp": "Active el dibujo en el panel Predicciones y arrastre sobre la gráfica para trazar. La tabla de signos es la forma de dar una predicción con el teclado.",
+        "zoomInTime": "Acercar el tiempo",
+        "zoomOutTime": "Alejar el tiempo",
+        "zoomInValue": "Acercar el eje vertical",
+        "zoomOutValue": "Alejar el eje vertical",
+        "drawMode": "Dibujo en las gráficas",
+        "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
+        "signCellHelp": "Presione para pasar por más, cero, menos y sin respuesta.",
+        "unanswered": "sin respuesta",
+        "positive": "positiva",
+        "zero": "cero",
+        "negative": "negativa",
+        "connect": "Conectar o desconectar el Smart Cart",
+        "changeSign": "Cambiar el signo de la posición del Smart Cart",
+        "record": "Grabar o detener una corrida",
+        "releaseMarker": "Marcador de la suelta",
+        "catchMarker": "Marcador de la atrapada",
+        "markerHelp": "Use las flechas izquierda y derecha para mover el marcador en el tiempo."
+      },
+      "responses": {
+        "runStarted": "Carrito soltado. La corrida ha comenzado.",
+        "cartReturned": "Carrito regresado a su posición inicial.",
+        "checkAnswersChecked": "Comprobando las predicciones de signos con la corrida medida.",
+        "checkAnswersUnchecked": "Marcas de comprobación de signos ocultadas.",
+        "recordingStarted": "Grabación iniciada.",
+        "recordingStopped": "Grabación detenida.",
+        "runCleared": "Corrida grabada borrada."
+      }
     }
-  },
-  "keyboardHelp": {
-    "cartHeading": "Mover el carrito",
-    "moveCart": "Mover el carrito a lo largo de la pista",
-    "moveCartSlowly": "Mover el carrito despacio",
-    "markersHeading": "Marcadores de suelta y atrapada",
-    "moveMarker": "Mover el marcador en el tiempo"
   },
   "preferences": {
     "title": "Simulación",

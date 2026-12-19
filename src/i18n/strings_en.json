@@ -103,6 +103,13 @@
     "catchMarker": "catch",
     "releaseMarker": "release"
   },
+  "keyboardHelp": {
+    "cartHeading": "Move the Cart",
+    "moveCart": "Move cart along the track",
+    "moveCartSlowly": "Move cart slowly",
+    "markersHeading": "Release and Catch Markers",
+    "moveMarker": "Move marker in time"
+  },
   "a11y": {
     "lab": {
       "screenSummary": {
@@ -126,56 +133,51 @@
       "noRun": "No run recorded yet.",
       "runPattern": "Last run lasted {{value}} seconds."
     },
-    "controls": {
-      "experiment": "Experiment",
-      "inclineHeight": "Incline height",
-      "brake": "Brake",
-      "arrowDirection": "Direction of the cart's plus x arrow",
-      "startMode": "How the cart starts",
-      "pushDirection": "Push direction",
-      "pushSpeed": "Speed when the hand lets go",
-      "go": "Release or push the cart",
-      "returnCart": "Return the cart to its start",
-      "catch": "Catch the cart",
-      "cart": "Cart start position",
-      "cartHelp": "Use the arrow keys to move the cart along the track before a run.",
-      "velocityGraph": "Velocity versus time graph",
-      "accelerationGraph": "Acceleration versus time graph",
-      "graphHelp": "Turn on drawing in the Predictions panel, then drag on the graph to sketch. The sign table is the keyboard way to give a prediction.",
-      "zoomInTime": "Zoom in on time",
-      "zoomOutTime": "Zoom out on time",
-      "zoomInValue": "Zoom in on the vertical axis",
-      "zoomOutValue": "Zoom out on the vertical axis",
-      "drawMode": "Drawing on the graphs",
-      "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
-      "signCellHelp": "Press to cycle through plus, zero, minus and unanswered.",
-      "unanswered": "unanswered",
-      "positive": "positive",
-      "zero": "zero",
-      "negative": "negative",
-      "connect": "Connect or disconnect the Smart Cart",
-      "changeSign": "Change sign of the Smart Cart's position",
-      "record": "Record or stop a run",
-      "releaseMarker": "Release marker",
-      "catchMarker": "Catch marker",
-      "markerHelp": "Use the left and right arrow keys to move the marker in time."
-    },
-    "responses": {
-      "runStarted": "Cart released. Run started.",
-      "cartReturned": "Cart returned to its starting position.",
-      "checkAnswersChecked": "Checking sign predictions against the measured run.",
-      "checkAnswersUnchecked": "Sign prediction check marks hidden.",
-      "recordingStarted": "Recording started.",
-      "recordingStopped": "Recording stopped.",
-      "runCleared": "Recorded run cleared."
+    "common": {
+      "controls": {
+        "experiment": "Experiment",
+        "inclineHeight": "Incline height",
+        "brake": "Brake",
+        "arrowDirection": "Direction of the cart's plus x arrow",
+        "startMode": "How the cart starts",
+        "pushDirection": "Push direction",
+        "pushSpeed": "Speed when the hand lets go",
+        "go": "Release or push the cart",
+        "returnCart": "Return the cart to its start",
+        "catch": "Catch the cart",
+        "cart": "Cart start position",
+        "cartHelp": "Use the arrow keys to move the cart along the track before a run.",
+        "velocityGraph": "Velocity versus time graph",
+        "accelerationGraph": "Acceleration versus time graph",
+        "graphHelp": "Turn on drawing in the Predictions panel, then drag on the graph to sketch. The sign table is the keyboard way to give a prediction.",
+        "zoomInTime": "Zoom in on time",
+        "zoomOutTime": "Zoom out on time",
+        "zoomInValue": "Zoom in on the vertical axis",
+        "zoomOutValue": "Zoom out on the vertical axis",
+        "drawMode": "Drawing on the graphs",
+        "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
+        "signCellHelp": "Press to cycle through plus, zero, minus and unanswered.",
+        "unanswered": "unanswered",
+        "positive": "positive",
+        "zero": "zero",
+        "negative": "negative",
+        "connect": "Connect or disconnect the Smart Cart",
+        "changeSign": "Change sign of the Smart Cart's position",
+        "record": "Record or stop a run",
+        "releaseMarker": "Release marker",
+        "catchMarker": "Catch marker",
+        "markerHelp": "Use the left and right arrow keys to move the marker in time."
+      },
+      "responses": {
+        "runStarted": "Cart released. Run started.",
+        "cartReturned": "Cart returned to its starting position.",
+        "checkAnswersChecked": "Checking sign predictions against the measured run.",
+        "checkAnswersUnchecked": "Sign prediction check marks hidden.",
+        "recordingStarted": "Recording started.",
+        "recordingStopped": "Recording stopped.",
+        "runCleared": "Recorded run cleared."
+      }
     }
-  },
-  "keyboardHelp": {
-    "cartHeading": "Move the Cart",
-    "moveCart": "Move cart along the track",
-    "moveCartSlowly": "Move cart slowly",
-    "markersHeading": "Release and Catch Markers",
-    "moveMarker": "Move marker in time"
   },
   "preferences": {
     "title": "Simulation",

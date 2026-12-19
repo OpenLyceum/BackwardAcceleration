@@ -33,8 +33,8 @@ export class SmartCartPanel extends BackwardAccelerationPanel {
   public readonly focusOrder: readonly Node[];
 
   public constructor(channel: SmartCartChannel, bluetoothStatus: BluetoothStatusValue, width: number) {
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
     const innerWidth = width - 24;
     const bluetoothAvailable = bluetoothStatus === BluetoothStatus.AVAILABLE;
 

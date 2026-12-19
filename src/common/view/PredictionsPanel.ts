@@ -27,8 +27,8 @@ export class PredictionsPanel extends BackwardAccelerationPanel {
   public readonly focusOrder: readonly Node[];
 
   public constructor(notebook: PredictionNotebook, runs: RunLibrary, width: number) {
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
     const innerWidth = width - 24;
     const text = (property: typeof labels.drawOffStringProperty, maxWidth = innerWidth - 30) =>
       new Text(property, { font: FONT, fill: BackwardAccelerationColors.textColorProperty, maxWidth });

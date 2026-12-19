@@ -31,9 +31,9 @@ export class RecordingPanel extends BackwardAccelerationPanel {
   public readonly focusOrder: readonly Node[];
 
   public constructor(model: SmartCartModel, width: number) {
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
-    const responses = StringManager.getInstance().getA11yResponses();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
+    const responses = StringManager.getInstance().getA11yStrings().common.responses;
     const innerWidth = width - 24;
     const fill = BackwardAccelerationColors.textColorProperty;
 

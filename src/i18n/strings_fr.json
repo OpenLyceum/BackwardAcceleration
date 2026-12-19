@@ -103,6 +103,13 @@
     "catchMarker": "arrêt",
     "releaseMarker": "lâcher"
   },
+  "keyboardHelp": {
+    "cartHeading": "Déplacer le chariot",
+    "moveCart": "Déplacer le chariot le long du rail",
+    "moveCartSlowly": "Déplacer le chariot lentement",
+    "markersHeading": "Repères du lâcher et de l'arrêt",
+    "moveMarker": "Déplacer le repère dans le temps"
+  },
   "a11y": {
     "lab": {
       "screenSummary": {
@@ -126,56 +133,51 @@
       "noRun": "Aucun essai enregistré.",
       "runPattern": "Le dernier essai a duré {{value}} secondes."
     },
-    "controls": {
-      "experiment": "Expérience",
-      "inclineHeight": "Hauteur de la pente",
-      "brake": "Frein",
-      "arrowDirection": "Sens de la flèche plus x du chariot",
-      "startMode": "Comment le chariot démarre",
-      "pushDirection": "Sens de la poussée",
-      "pushSpeed": "Vitesse au moment où la main lâche",
-      "go": "Lâcher ou pousser le chariot",
-      "returnCart": "Replacer le chariot à son départ",
-      "catch": "Rattraper le chariot",
-      "cart": "Position de départ du chariot",
-      "cartHelp": "Utilisez les flèches du clavier pour déplacer le chariot le long du rail avant un essai.",
-      "velocityGraph": "Graphique de la vitesse en fonction du temps",
-      "accelerationGraph": "Graphique de l'accélération en fonction du temps",
-      "graphHelp": "Activez le dessin dans le panneau Prédictions, puis faites glisser sur le graphique pour tracer. Le tableau des signes permet de donner une prédiction au clavier.",
-      "zoomInTime": "Zoom avant sur le temps",
-      "zoomOutTime": "Zoom arrière sur le temps",
-      "zoomInValue": "Zoom avant sur l'axe vertical",
-      "zoomOutValue": "Zoom arrière sur l'axe vertical",
-      "drawMode": "Dessin sur les graphiques",
-      "signCellPattern": "{{quantity}}, {{phase}} : {{answer}}",
-      "signCellHelp": "Appuyez pour passer de plus à zéro, à moins, puis à sans réponse.",
-      "unanswered": "sans réponse",
-      "positive": "positive",
-      "zero": "nulle",
-      "negative": "négative",
-      "connect": "Connecter ou déconnecter le Smart Cart",
-      "changeSign": "Inverser le signe de la position du Smart Cart",
-      "record": "Enregistrer ou arrêter un essai",
-      "releaseMarker": "Repère du lâcher",
-      "catchMarker": "Repère de l'arrêt",
-      "markerHelp": "Utilisez les flèches gauche et droite pour déplacer le repère dans le temps."
-    },
-    "responses": {
-      "runStarted": "Chariot lancé. L'essai commence.",
-      "cartReturned": "Chariot replacé à sa position de départ.",
-      "checkAnswersChecked": "Vérification des signes prédits avec l'essai mesuré.",
-      "checkAnswersUnchecked": "Marques de vérification des signes masquées.",
-      "recordingStarted": "Enregistrement démarré.",
-      "recordingStopped": "Enregistrement arrêté.",
-      "runCleared": "Essai enregistré effacé."
+    "common": {
+      "controls": {
+        "experiment": "Expérience",
+        "inclineHeight": "Hauteur de la pente",
+        "brake": "Frein",
+        "arrowDirection": "Sens de la flèche plus x du chariot",
+        "startMode": "Comment le chariot démarre",
+        "pushDirection": "Sens de la poussée",
+        "pushSpeed": "Vitesse au moment où la main lâche",
+        "go": "Lâcher ou pousser le chariot",
+        "returnCart": "Replacer le chariot à son départ",
+        "catch": "Rattraper le chariot",
+        "cart": "Position de départ du chariot",
+        "cartHelp": "Utilisez les flèches du clavier pour déplacer le chariot le long du rail avant un essai.",
+        "velocityGraph": "Graphique de la vitesse en fonction du temps",
+        "accelerationGraph": "Graphique de l'accélération en fonction du temps",
+        "graphHelp": "Activez le dessin dans le panneau Prédictions, puis faites glisser sur le graphique pour tracer. Le tableau des signes permet de donner une prédiction au clavier.",
+        "zoomInTime": "Zoom avant sur le temps",
+        "zoomOutTime": "Zoom arrière sur le temps",
+        "zoomInValue": "Zoom avant sur l'axe vertical",
+        "zoomOutValue": "Zoom arrière sur l'axe vertical",
+        "drawMode": "Dessin sur les graphiques",
+        "signCellPattern": "{{quantity}}, {{phase}} : {{answer}}",
+        "signCellHelp": "Appuyez pour passer de plus à zéro, à moins, puis à sans réponse.",
+        "unanswered": "sans réponse",
+        "positive": "positive",
+        "zero": "nulle",
+        "negative": "négative",
+        "connect": "Connecter ou déconnecter le Smart Cart",
+        "changeSign": "Inverser le signe de la position du Smart Cart",
+        "record": "Enregistrer ou arrêter un essai",
+        "releaseMarker": "Repère du lâcher",
+        "catchMarker": "Repère de l'arrêt",
+        "markerHelp": "Utilisez les flèches gauche et droite pour déplacer le repère dans le temps."
+      },
+      "responses": {
+        "runStarted": "Chariot lancé. L'essai commence.",
+        "cartReturned": "Chariot replacé à sa position de départ.",
+        "checkAnswersChecked": "Vérification des signes prédits avec l'essai mesuré.",
+        "checkAnswersUnchecked": "Marques de vérification des signes masquées.",
+        "recordingStarted": "Enregistrement démarré.",
+        "recordingStopped": "Enregistrement arrêté.",
+        "runCleared": "Essai enregistré effacé."
+      }
     }
-  },
-  "keyboardHelp": {
-    "cartHeading": "Déplacer le chariot",
-    "moveCart": "Déplacer le chariot le long du rail",
-    "moveCartSlowly": "Déplacer le chariot lentement",
-    "markersHeading": "Repères du lâcher et de l'arrêt",
-    "moveMarker": "Déplacer le repère dans le temps"
   },
   "preferences": {
     "title": "Simulation",

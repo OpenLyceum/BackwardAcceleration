@@ -18,7 +18,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 
 export class SmartCartKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const help = StringManager.getInstance().getKeyboardHelp();
+    const help = StringManager.getInstance().getKeyboardHelpStrings();
     const markerSection = new KeyboardHelpSection(help.markersHeadingStringProperty, [
       KeyboardHelpSectionRow.labelWithIcon(
         help.moveMarkerStringProperty,
