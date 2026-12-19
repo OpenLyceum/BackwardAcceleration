@@ -20,7 +20,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 
 export class LabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const help = StringManager.getInstance().getKeyboardHelp();
+    const help = StringManager.getInstance().getKeyboardHelpStrings();
 
     const cartSection = new KeyboardHelpSection(help.cartHeadingStringProperty, [
       KeyboardHelpSectionRow.labelWithIcon(

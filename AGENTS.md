@@ -65,7 +65,7 @@ before changing model code.
 ## Accessibility
 
 Three layers per Baton/ACCESSIBILITY.md: every control has an `accessibleName` from
-`a11y.controls`; each screen has a live `*ScreenSummaryContent` (Lab: experiment,
+`a11y.common.controls`; each screen has a live `*ScreenSummaryContent` (Lab: experiment,
 incline, brake, run status; Smart Cart: experiment, connection, last run length);
 traversal order is set by a `pdomOrder` wrapper with Reset All last. The cart and the
 release / catch markers are `RichDragListener`s (left/right keys, Shift for fine

@@ -14,6 +14,7 @@ import { TRACK_NODE_SETTINGS } from "../../BackwardAccelerationConstants.js";
 import { Multilink } from "scenerystack/axon";
 import { Bounds2, clamp, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, Line, Node, Path, Rectangle, RichDragListener, Text } from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
 import BackwardAccelerationColors from "../../BackwardAccelerationColors.js";
@@ -47,8 +48,8 @@ export class TrackNode extends Node {
 
   public constructor(model: LabModel) {
     super({ isDisposable: false });
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
     const scale = TRACK_VIEW_SCALE;
 
     // The low (right) end of the track sits at the origin; everything is placed relative to it.
@@ -185,10 +186,9 @@ export class TrackNode extends Node {
       heightLabel.visible = feet.visible;
       bumper.rotation = Math.atan2(direction.y, direction.x);
       bumper.translation = lowEnd.minus(direction.timesScalar(BUMPER_WIDTH));
-      heightLabel.string = labels.heightPatternStringProperty.value.replace(
-        "{{value}}",
-        toFixed(model.inclineHeightProperty.value * 100, 1).replace(/\.0$/, ""),
-      );
+      heightLabel.string = StringUtils.fillIn(labels.heightPatternStringProperty.value, {
+        value: toFixed(model.inclineHeightProperty.value * 100, 1).replace(/\.0$/, ""),
+      });
       heightLabel.right = high.x - TRACK_NODE_SETTINGS.UPDATE_TRACK_RIGHT_OFFSET;
       heightLabel.centerY = high.y + feetHeight / 2;
     };

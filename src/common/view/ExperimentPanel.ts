@@ -30,9 +30,9 @@ export class ExperimentPanel extends BackwardAccelerationPanel {
 
   public constructor(runs: RunLibrary, listParent: Node, width: number) {
     const strings = StringManager.getInstance();
-    const labels = strings.getLabels();
-    const names = strings.getExperimentNames();
-    const instructions = strings.getInstructions();
+    const labels = strings.getLabelStrings();
+    const names = strings.getExperimentsStrings();
+    const instructions = strings.getInstructionsStrings();
     const innerWidth = width - 24;
 
     const nameOf = (experiment: ExperimentValue) => names[`${experiment}StringProperty`];
@@ -53,7 +53,7 @@ export class ExperimentPanel extends BackwardAccelerationPanel {
         ...BACKWARD_ACCELERATION_COMBO_BOX_OPTIONS,
         xMargin: EXPERIMENT_PANEL_SETTINGS.COMBO_BOX_X_MARGIN,
         yMargin: EXPERIMENT_PANEL_SETTINGS.COMBO_BOX_Y_MARGIN,
-        accessibleName: strings.getControlsA11yStrings().experimentStringProperty,
+        accessibleName: strings.getA11yStrings().common.controls.experimentStringProperty,
       },
     );
 

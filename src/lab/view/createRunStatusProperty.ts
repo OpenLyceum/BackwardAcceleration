@@ -10,7 +10,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import { type LabModel, RunEnd, type RunEndValue, RunState } from "../model/LabModel.js";
 
 export function createRunStatusProperty(model: LabModel): TReadOnlyProperty<string> {
-  const labels = StringManager.getInstance().getLabels();
+  const labels = StringManager.getInstance().getLabelStrings();
   return new DerivedProperty(
     [
       model.runStateProperty,

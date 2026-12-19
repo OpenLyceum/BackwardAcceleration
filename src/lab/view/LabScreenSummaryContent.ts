@@ -7,6 +7,7 @@
 
 import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { LabModel } from "../model/LabModel.js";
@@ -30,11 +31,12 @@ export class LabScreenSummaryContent extends ScreenSummaryContent {
         statusProperty,
       ],
       (pattern, experiment, height, brake, on, off, status) =>
-        pattern
-          .replace("{{experiment}}", experiment)
-          .replace("{{height}}", toFixed(height * 100, 0))
-          .replace("{{brake}}", brake ? on : off)
-          .replace("{{status}}", status),
+        StringUtils.fillIn(pattern, {
+          experiment,
+          height: toFixed(height * 100, 0),
+          brake: brake ? on : off,
+          status,
+        }),
     );
 
     super({

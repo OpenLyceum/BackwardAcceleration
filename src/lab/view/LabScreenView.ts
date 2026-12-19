@@ -56,9 +56,9 @@ export class LabScreenView extends ScreenView {
     );
     super(options);
 
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
-    const responses = StringManager.getInstance().getA11yResponses();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
+    const responses = StringManager.getInstance().getA11yStrings().common.responses;
     const bounds = this.layoutBounds;
     const top = bounds.minY + SCREEN_VIEW_MARGIN / 2;
     const left = bounds.minX + SCREEN_VIEW_MARGIN;

@@ -13,6 +13,7 @@ import { SIGN_TABLE_NODE_SETTINGS } from "../../BackwardAccelerationConstants.js
  */
 
 import { DerivedProperty, DynamicProperty, Multilink, type TProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, RectangularPushButton } from "scenerystack/sun";
@@ -40,9 +41,9 @@ export class SignTableNode extends BackwardAccelerationPanel {
   public readonly focusOrder: readonly Node[];
 
   public constructor(notebook: PredictionNotebook, runs: RunLibrary, width: number) {
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
-    const responses = StringManager.getInstance().getA11yResponses();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
+    const responses = StringManager.getInstance().getA11yStrings().common.responses;
     const cellUtterance = new Utterance();
     const textFill = BackwardAccelerationColors.textColorProperty;
 
@@ -110,10 +111,11 @@ export class SignTableNode extends BackwardAccelerationPanel {
           a11y.unansweredStringProperty,
         ],
         (answer, quantity, phaseName, pattern, plus, zero, minus, unanswered) =>
-          pattern
-            .replace("{{quantity}}", quantity)
-            .replace("{{phase}}", phaseName)
-            .replace("{{answer}}", wordFor(answer, plus, zero, minus, unanswered)),
+          StringUtils.fillIn(pattern, {
+            quantity,
+            phase: phaseName,
+            answer: wordFor(answer, plus, zero, minus, unanswered),
+          }),
       );
       const button: RectangularPushButton = new RectangularPushButton({
         ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,

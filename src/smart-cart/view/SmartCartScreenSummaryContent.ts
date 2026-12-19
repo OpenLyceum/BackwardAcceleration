@@ -7,6 +7,7 @@
 
 import { DerivedProperty, NumberProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import { ConnectionState } from "../model/SmartCartChannel.js";
@@ -39,10 +40,11 @@ export class SmartCartScreenSummaryContent extends ScreenSummaryContent {
         a11y.runPatternStringProperty,
       ],
       (pattern, experiment, connection, connected, disconnected, duration, noRun, runPattern) =>
-        pattern
-          .replace("{{experiment}}", experiment)
-          .replace("{{connection}}", connection === ConnectionState.CONNECTED ? connected : disconnected)
-          .replace("{{run}}", duration > 0 ? runPattern.replace("{{value}}", toFixed(duration, 1)) : noRun),
+        StringUtils.fillIn(pattern, {
+          experiment,
+          connection: connection === ConnectionState.CONNECTED ? connected : disconnected,
+          run: duration > 0 ? StringUtils.fillIn(runPattern, { value: toFixed(duration, 1) }) : noRun,
+        }),
     );
 
     super({

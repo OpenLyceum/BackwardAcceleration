@@ -102,7 +102,7 @@ first time the Smart Cart screen's model is built in a browser with Web Bluetoot
 
 ## Accessibility
 
-- Every control and interactive graphic has an `accessibleName` from `a11y.controls`
+- Every control and interactive graphic has an `accessibleName` from `a11y.common.controls`
   (localized in `strings_en.json`, `strings_es.json`, and `strings_fr.json`).
 - Per-screen summaries (`LabScreenSummaryContent` and `SmartCartScreenSummaryContent`)
   supply live `currentDetailsContent`; per-screen keyboard-help dialogs

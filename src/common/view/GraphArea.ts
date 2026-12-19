@@ -36,8 +36,8 @@ export class GraphArea extends VBox {
   public readonly focusOrder: Node[];
 
   public constructor(runs: RunLibrary, notebook: PredictionNotebook, options?: GraphAreaOptions) {
-    const labels = StringManager.getInstance().getLabels();
-    const a11y = StringManager.getInstance().getControlsA11yStrings();
+    const labels = StringManager.getInstance().getLabelStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.controls;
 
     const trimMarkers = options?.trimMarkers
       ? {
