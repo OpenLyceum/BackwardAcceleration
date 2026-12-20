@@ -1,91 +1,103 @@
-# Backward Acceleration — model
+# Backward Acceleration — Model
 
-## The handout
+The cart can speed up while its acceleration is negative. The [implementation notes](implementation-notes.md)
+explain how predictions and measurements meet on the graphs.
 
-PHY127 Lab 02, *Backward Acceleration*. Students predict velocity–time and
-acceleration–time graphs, do the experiment with a PASCO Smart Cart, graph a
-smoothed version of the result, and analyse their mistakes. The lab's point is
-experiment E: as the cart rolls **down** the ramp after its peak it speeds up, yet
-its acceleration is **negative**, because its velocity (not its speed) is
-decreasing. Checking the v–t and a–t graphs for consistency (a is the slope of v)
-settles the argument.
+## Overview
 
-| | Set-up | v | a |
+On **Lab**, students set up a virtual track, draw individual and group predictions
+for velocity and acceleration, then compare them with a run. **Smart Cart** uses
+one real PASCO ME-1240 over Bluetooth. It shares the sketches and sign predictions
+with Lab but keeps separate measurements. Both screens retain the latest run of
+each experiment.
+
+## Five experiments
+
+The table gives the initial settings and calculated accelerations **while moving**
+in the cart's arrow direction coordinate system. Lab opens on A.
+
+| Experiment | Launch and track | Velocity | Approximate acceleration (m/s²) |
 |---|---|---|---|
-| A | 4 cm incline, release from rest, +x down the track | rises linearly from 0 | constant, ≈ g·h/L ≈ +0.33 m/s² |
-| B | 8 cm incline, otherwise as A | rises twice as fast | constant, about twice A |
-| C | level, brake, push toward +x | positive, falls linearly to 0 | constant, negative (≈ −1 m/s²) |
-| D | level, brake, push toward −x | negative, rises linearly to 0 | constant, **positive** |
-| E | 4 cm incline, +x up the ramp, push up | +, through 0 at the peak, then − | negative throughout, **including at the peak and on the way down** |
+| A | Release, 4 cm rise, +x downhill | Increases from zero | +0.288 |
+| B | Release, 8 cm rise, +x downhill | Increases faster | +0.615 |
+| C | Level, brake, push at +0.8 m/s | Falls to zero | −1.02 |
+| D | Level, brake, push at −0.8 m/s | Rises to zero | +1.02 |
+| E | 4 cm rise, +x uphill, push at +0.7 m/s | Positive, zero at the peak, then negative | −0.366 uphill, −0.288 downhill |
 
-## The apparatus (Lab screen)
+In E the slope of velocity stays negative through the turn. Friction reverses,
+so the slope changes slightly. On the return trip the cart gains speed as its
+velocity becomes more negative. In C and D the acceleration vanishes once the
+brake holds the cart still.
 
-A 1.2 m PASCO track. The left end rests on feet of height h (0–10 cm); the right end
-carries an elastic bumper. Position `s` runs along the track from the left end, so
-gravity's component along it is `+g sinθ` with `sinθ = h / L`. The cart is 0.16 m long.
+## Virtual track
 
-Friction opposes the motion with magnitude `μ g cosθ`:
+Let $s$ measure distance along the 1.2 m track from its left end, raised by
+$h$ (0–10 cm). With $u=ds/dt$, $g=9.81$ m/s² and $\sin\theta=h/L$, the
+acceleration toward the right for a moving cart is
 
-- rolling resistance, μ = 0.004 (always);
-- the tape brake, μ = 0.1 more when fitted (≈ 1 m/s² of deceleration on a level track).
+$$
+a_s = g\sin\theta - \operatorname{sgn}(u)\,\mu g\cos\theta.
+$$
 
-```
-a = g sinθ − sign(u) μ g cosθ            (u = ds/dt ≠ 0)
-```
+Rolling resistance contributes 0.004 to $\mu$ and the tape brake adds 0.1.
+At rest the cart stays put if $g\sin\theta\le\mu g\cos\theta$.
+Otherwise it starts downhill. Each constant-acceleration segment advances by
+$\Delta s=u\Delta t+\tfrac12 a_s\Delta t^2$, splitting at a stop to reassess friction.
 
-A cart at rest stays at rest if `g sinθ ≤ μ g cosθ` (the brake holds the cart on
-the 4 cm incline). Between turning points `a` is constant, so `cartPhysics.advanceCart`
-advances each step exactly (`s += u t + ½ a t²`) and splits a step at the instant
-`u` reaches zero, re-evaluating friction's sign there. That is why the up-and-down
-run has one unbroken negative acceleration through the turning point: going up it
-is `−(g sinθ + μ g cosθ)`, coming down `−(g sinθ − μ g cosθ)` — slightly smaller in
-magnitude, exactly as a real track shows.
+The cart is 0.16 m long. Its centre starts at 0.15 m in A/B, 0.20 m in C
+and 1.00 m in D/E. Students can move it and choose a push speed of 0.1–1.5 m/s.
+The run begins when the hand lets go and ends at either track limit, on Catch,
+after 0.4 s at rest or after 20 s.
 
-**Launch.** "Release from rest" sets `u = 0`. "Push" gives the cart the chosen speed
-(0.1–1.5 m/s; presets use 0.8 m/s for C/D and 0.7 m/s for E) in the chosen direction
-(toward the cart's +x or −x) at t = 0: the push itself is not simulated, because the
-handout graphs only the motion after the hand lets go.
+## From encoder to graph
 
-**End of a run.** The cart reaching the bumper (low end), being caught at the raised
-end, coming to rest for 0.4 s, the Catch button, or 20 s.
+Lab rounds $x=\pm(s-s_0)$ to the nearest wheel count (0.09895 m / 816,
+about 0.121 mm) every 20 ms. The sign follows the arrow. Smart Cart zeroes
+position at Record and uses the same count scale. Change Sign reverses the
+coordinate. Its default sampling period is also 20 ms.
 
-## What is measured
+Both graphs use least-squares slopes. Velocity uses five position samples
+spanning 0.08 s at the default rate. Acceleration uses eleven velocity samples
+spanning 0.20 s. Windows centre on the sample where possible, slide inward at
+the ends and shrink for short records. Preferences offers 5, 11 or 21 samples
+for acceleration. The track vectors show the instantaneous model quantities,
+so near a stop they can differ from the graphs. The encoder measures motion
+along the track even when gravity contributes to a stationary accelerometer reading.
 
-The Smart Cart's wheel encoder reports position along the cart's own +x arrow in
-counts of 0.09895 m / 816 ≈ 0.121 mm. The virtual cart reports exactly that: every
-20 ms (50 Hz, the Smart Cart's default) it records `x = ±(s − s₀)`, quantised to
-whole counts, with the sign set by which way the cart's +x arrow points.
+## Finding release and catch
 
-Both screens then compute, from the positions inside the release→catch window only:
+Smart Cart uses the full velocity trace to suggest a window when recording
+stops. Motion starts above 0.03 m/s. For A/B the start moves back through
+preceding speeds above 0.01 m/s. For C–E the algorithm selects the first
+speed peak followed by a drop greater than 0.02 m/s, or the highest speed
+if there is no such drop.
 
-- **velocity** — slope of a least-squares line through 5 samples (0.1 s) centred on
-  each sample;
-- **acceleration** — the same, applied to the velocity, over 11 samples (0.2 s).
-  Preferences → Simulation offers 5 / 11 / 21; query parameters allow any odd window
-  from 3 to 41 samples (and `smartCartPeriod` allows 10–100 ms, default 20 ms).
+A speed below 0.03 m/s or a decrease in speed faster than 4 m/s² indicates
+a possible catch. For abrupt braking the marker backs up toward the onset of
+the slowdown. E first looks for motion in the opposite direction above
+0.03 m/s so the turn does not end the run. Without a reversal it uses the
+first rest or the last sample. Students can inspect the full recording and
+move either marker. The trimmed plots restart time at zero and recompute
+both slopes using only the retained positions.
 
-Acceleration is never read from the cart's accelerometer: at rest on an incline it
-reads g·sinθ, which is not the kinematic acceleration the lab asks about.
+## Checking the sign table
 
-## Finding release and catch (Smart Cart screen)
+The check uses medians from the trimmed run, treating magnitudes up to
+0.05 m/s and 0.08 m/s² as zero. A–D use thirds by sample count. E uses
+the ascent, turn and descent, assigning zero velocity at the turn and
+taking acceleration from the two samples bracketing the sign change.
+The check needs at least nine samples and, for E, an interior turn.
 
-A real recording includes the cart sitting still, the hand's push, and the catch or
-the bumper. `motionAnalysis.findRunWindow` keeps release → catch:
+## Simplifications and assumptions
 
-- **Release from rest (A, B):** just before the speed first exceeds 0.03 m/s.
-- **Push (C, D, E):** the hand speeds the cart up, and afterwards only friction and
-  gravity act, which slow it; release is the first peak in speed (speed falls 0.02 m/s
-  below its running maximum).
-- **Catch:** the cart comes to rest (speed < 0.03 m/s), or slows faster than 4 m/s²
-  (a hand or the bumper; the brake gives about 1 m/s²). For E the search starts only
-  after the velocity has changed sign, since the cart passes through rest at the peak.
+Friction coefficients are model choices. The hand push sets an initial
+velocity and the bumper ends the run without a simulated rebound. The
+automatic markers assume the selected experiment's motion. A weak push,
+a missed packet or a second shove can change the inferred window. Smoothing
+can blur a short event even with correctly placed markers.
 
-Students can show the whole recording and drag either marker.
+## References
 
-## The sign table
-
-For each experiment, three phases × {velocity, acceleration}, each answered +, 0 or −.
-For E the phases are moving up, at the peak, moving down (split at the sign change of
-v); otherwise early, middle and late thirds of the run. "Check against the run" marks
-each answer against the median of the measured value in that phase, with ±0.05 m/s and
-±0.08 m/s² counting as zero. At the peak the measured velocity is zero by definition.
+- PHY 127 Lab 02, *Backward Acceleration*, supplies the five setups and sign questions.
+- [Experiment presets](../src/common/model/Experiment.ts) and [track and encoder constants](../src/BackwardAccelerationConstants.ts)
+  specify the values used for the calculations above.

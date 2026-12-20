@@ -1,136 +1,66 @@
-# Backward Acceleration — implementation notes
+# Backward Acceleration — Implementation Notes
 
-## Layout
+See the [model](model.md) for the sign convention and the release and catch rules.
 
-Entry point: `src/main.ts` imports `./brand.js` first (`main → brand → splash → assert → init`),
-creates one shared `PredictionNotebook` and one `BackwardAccelerationPreferencesModel`,
-registers `LabScreen` and `SmartCartScreen`, and wires Visual (Projector Mode, Interactive
-Highlights), Simulation (`BackwardAccelerationPreferencesNode`), and Language (dynamic
-locale) preferences. Theme, constants, namespace, and localized strings (English, Spanish,
-French) live in `src/BackwardAccelerationColors.ts`, `src/BackwardAccelerationConstants.ts`,
-`src/BackwardAccelerationNamespace.ts`, and `src/i18n/StringManager.ts`.
+## Architecture
 
-```
-src/
-  common/
-    BackwardAccelerationButtonOptions.ts, BackwardAccelerationControlOptions.ts,
-    BackwardAccelerationPanel.ts, BackwardAccelerationScreenIcons.ts
-    model/  Experiment.ts, cartPhysics.ts, kinematics.ts, motionAnalysis.ts, Trace.ts,
-            RunLibrary.ts, PredictionSketch.ts, SignTable.ts, PredictionNotebook.ts,
-            GraphScales.ts
-    view/   ExperimentPanel.ts, PredictionsPanel.ts, SignTableNode.ts,
-            KinematicsGraphNode.ts, TrimMarkersLayer.ts, sketchDrawing.ts,
-            graphZoom.ts, GraphArea.ts
-  lab/
-    LabScreen.ts
-    model/  LabModel.ts
-    view/   TrackNode.ts, LabSetupPanel.ts, createRunStatusProperty.ts,
-            LabScreenSummaryContent.ts, LabKeyboardHelpContent.ts, LabScreenView.ts
-  smart-cart/
-    SmartCartScreen.ts
-    model/  smartCartStream.ts, BluetoothSmartCart.ts, SmartCartDevice.ts,
-            bluetoothSupport.ts, SmartCartChannel.ts, SmartCartModel.ts
-    view/   SmartCartPanel.ts, RecordingPanel.ts, SmartCartScreenSummaryContent.ts,
-            SmartCartKeyboardHelpContent.ts, SmartCartScreenView.ts
-  preferences/
-    BackwardAccelerationPreferencesModel.ts, BackwardAccelerationPreferencesNode.ts,
-    backwardAccelerationQueryParameters.ts
-```
+`src/main.ts` gives Lab and Smart Cart one `PredictionNotebook` and shared
+smoothing preferences. Each screen owns a `RunLibrary` with a `Trace` per
+experiment, graph scales and the full-recording switch. Reset All in either
+view clears the shared notebook as well as the current screen's model.
 
-## Shared state, preferences, and query parameters
+`LabModel` advances track coordinates, converts to the arrow frame and
+quantizes at sample boundaries. `SmartCartModel` takes time and position
+from `SmartCartChannel`. Both feed `Trace.addSample` in seconds and metres.
+`GraphArea` coordinates the two `KinematicsGraphNode` plots and their overlays.
 
-`src/main.ts` builds one `PredictionNotebook` and passes it to both screens, so a
-prediction drawn on the Lab screen is there to compare with the real cart. Each screen
-has its own `RunLibrary` (the last run of each experiment, the trim view, the zoom).
-`BackwardAccelerationPreferencesModel` exposes `velocityWindowProperty` and
-`accelerationWindowProperty`, which both `Trace` instances observe (changing smoothing
-re-derives every run). `BackwardAccelerationPreferencesNode` exposes light / medium / heavy
-acceleration smoothing (`5 / 11 / 21` samples) in Preferences → Simulation.
+## Key design decisions
 
-Public startup query parameters (`src/preferences/backwardAccelerationQueryParameters.ts`):
+- `LabModel.advance` limits each step to 1 ms and stops exactly at the next
+  20 ms sample boundary. `advanceCart` splits again at zero velocity so the
+  brake cannot propel the cart backwards. Slow motion scales elapsed time
+  by 0.25. A single step advances one sampling period.
+- `Trace` caches full and trimmed series separately. Slicing the derivatives
+  would leak the push and catch into the free motion. Slice positions first,
+  subtract the first retained time, then differentiate twice. `SignTableNode`
+  always checks the trimmed series, even while the full recording is visible.
+- Sample arrivals, marker moves and smoothing invalidate the caches.
+  `RunLibrary.flush()` lets each changed trace notify once per frame.
+  Sketches stay in model coordinates so zooming can reproject them. The two
+  plots share time zoom and have independent vertical scales. `GraphScales.fitPreset`
+  allows extra headroom for the brake.
 
-- `velocityWindow` — odd integer in `3..41` (default `5`).
-- `accelerationWindow` — odd integer in `3..41` (default `11`).
-- `smartCartPeriod` — integer in `10..100` ms (default `20` ms, 50 Hz).
-- `showDiagnostics` — custom boolean flag (`?showDiagnostics`, `?showDiagnostics=true`, or
-  `?showDiagnostics=false`, default `false`) showing live Smart Cart stream statistics
-  (counts, packets, missed packets, sample rate) under the Smart Cart status.
+## Smart Cart acquisition
 
-## One data path for both carts
+The local adapter follows the [Cart Collisions stream](https://github.com/OpenLyceum/CartCollisions/blob/main/doc/implementation-notes.md)
+and loads [pasco-ble](https://www.npmjs.com/package/pasco-ble) lazily.
+A one-shot read on the ME-1240 did not track wheel movement. Keep the
+stream running while connected. Only position enters this lab's analysis.
 
-Both screens produce the same thing: `Trace.addSample(t, x)` at 50 Hz, x along the
-cart's +x in whole encoder counts. Everything downstream — derivatives, trimming,
-graphs, sign checks — is shared. The virtual cart steps physics in ≤ 1 ms substeps and
-never steps past the next 20 ms sample instant, so samples are exact positions.
+Record clears the selected trace, zeroes the channel and anchors elapsed
+time to the host clock. Samples dated before Record are discarded. A sample
+past 20 s stops the run. Stop also attempts auto-trim and fits the time scale.
+`PositionStreamDecoder` counts missed packets but cannot restore their
+displacements or elapsed sample slots. Check `?showDiagnostics` for packet
+loss when a slope looks wrong.
 
-`Trace` caches the full and trimmed series and marks itself changed; `RunLibrary.flush()`
-(once per frame from `step`) emits `dataChangedEmitter` at most once per frame, and
-`GraphArea` is the only listener that redraws graphs. Sketch changes, experiment
-changes, layer visibility, and zoom also funnel into that one `refresh`.
-
-## Graphs
-
-`src/common/view/KinematicsGraphNode.ts` builds the bamboo `ChartTransform`,
-`ChartRectangle`, grid and tick sets, `LinePlot` for the measured run and the other runs,
-and two `Path`s for the sketch layers (dashed red individual, dotted purple group), and
-delegates interactive concerns to three focused sibling modules:
-
-- `src/common/view/TrimMarkersLayer.ts` — shaded regions outside release → catch plus
-  draggable orange release and catch markers when viewing the full Smart Cart recording.
-- `src/common/view/sketchDrawing.ts` — converts model-unit strokes into a kite `Shape` and
-  installs the plot `DragListener` when Predictions → draw mode is not "Don't draw".
-  Strokes are stored in model units and re-projected on every refresh so zooming keeps them
-  in place.
-- `src/common/view/graphZoom.ts` — binds per-quantity value zoom and shared time zoom to
-  `ChartTransform`, grid lines, and tick sets. `GraphScales.fitPreset` picks ±2 m/s² for
-  the braked experiments and ±1 m/s² otherwise whenever the experiment changes.
-
-## Smart Cart link
-
-Kept in sync with CartCollisions's `BluetoothSmartCart.ts` (adapted for a single cart).
-`pasco-ble` handles discovery, connection, and command writes; `BluetoothSmartCart`
-subclasses `PASCOBLEDevice` using its typed streaming members
-(`_sensorManager.state.getChannels()`, `write()`, `_protocol.sendAck()`, and overriding
-protected `_handleNotification()`) to start the cart's own periodic sampler with
-`[0x01, period µs]` per sensor service and `[0x06, period ms × channels]` on service 0,
-decoding count deltas via `PositionStreamDecoder` (`src/smart-cart/model/smartCartStream.ts`)
-and acknowledging every 8 packets (`STREAM_ACK_INTERVAL`). One-shot reads must not be used:
-they return no live encoder count. `pasco-ble` is loaded lazily (`preloadPascoBle`) the
-first time the Smart Cart screen's model is built in a browser with Web Bluetooth.
-`SmartCartChannel.connect()` never rejects; every outcome lands on its Properties for
-`SmartCartPanel` to display, along with stream diagnostics when `showDiagnostics` is on.
+`smartCartPeriod` accepts integer milliseconds from 10 to 100 (default 20)
+and affects only hardware. `velocityWindow` and `accelerationWindow` accept
+odd sample counts from 3 to 41 (defaults 5 and 11). The preferences radio
+group presents the nearest acceleration preset for a custom window.
 
 ## Accessibility
 
-- Every control and interactive graphic has an `accessibleName` from `a11y.common.controls`
-  (localized in `strings_en.json`, `strings_es.json`, and `strings_fr.json`).
-- Per-screen summaries (`LabScreenSummaryContent` and `SmartCartScreenSummaryContent`)
-  supply live `currentDetailsContent`; per-screen keyboard-help dialogs
-  (`LabKeyboardHelpContent` and `SmartCartKeyboardHelpContent`) document cart/marker
-  controls, sliders, time controls, and basic actions.
-- Both screen views set `pdomOrder` on a child wrapper `Node` (never on `ScreenView`) with
-  Reset All last.
-- The cart (`TrackNode`) and release/catch trim markers (`TrimMarkersLayer`) use
-  `RichDragListener` (arrow keys, Shift for fine steps). Freehand sketching
-  (`sketchDrawing.ts`) is pointer-only; `SignTableNode` (cycle buttons announcing quantity,
-  phase, and answer, plus "Check against the run") is its keyboard path.
+The track cart and full-recording markers use `RichDragListener` with arrow
+keys and Shift for finer movement. Freehand sketching requires a pointer.
+The sign-table buttons let keyboard users predict each quantity by phase
+and check it against the run.
 
-## Disposal
+## Testing
 
-- Models own `dispose()` methods releasing their Properties and listeners.
-- `tests/memory-leak.test.ts` runs `describeDisposalLeaks` across `PredictionSketch`,
-  `SignTable`, `PredictionNotebook`, `GraphScales`, `Trace`, `RunLibrary`,
-  `BackwardAccelerationPreferencesModel`, `SmartCartModel`, and `SmartCartChannel`.
-
-## Testing and tooling
-
-Requires Node `>=26`, TypeScript 7, Biome, Knip, and dependency-cruiser.
-
-- Model unit tests: `tests/common/cartPhysics.test.ts`, `tests/common/kinematics.test.ts`,
-  `tests/common/motionAnalysis.test.ts`, `tests/lab/LabModel.test.ts`,
-  `tests/smart-cart/smartCartStream.test.ts`, `tests/smart-cart/SmartCartChannel.test.ts`,
-  `tests/smart-cart/SmartCartModel.test.ts`.
-- Disposal, soak, and fuzz suites: `tests/memory-leak.test.ts`,
-  `tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts` (including Reset-All cycles),
-  `tests/fuzz/fuzz.spec.ts`.
-- Guard tests: `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`.
+`tests/lab/LabModel.test.ts` exercises all five sampled runs. The tests in
+`tests/common/` separate friction and turning points from quantization,
+derivative and trim errors. `tests/smart-cart/` covers signed deltas, packet
+sequence wrap, zero and sign changes, and recording through auto-trim with a
+fake cart. On a real cart, record a push up the incline, inspect the full
+trace and verify that the suggested window includes the return trip.
