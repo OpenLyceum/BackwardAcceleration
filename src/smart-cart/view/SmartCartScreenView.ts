@@ -43,7 +43,12 @@ export class SmartCartScreenView extends ScreenView {
     const listParent = new Node();
 
     const experimentPanel = new ExperimentPanel(model.runs, listParent, CONTROL_PANEL_WIDTH);
-    const cartPanel = new SmartCartPanel(model.cart, getBluetoothStatus(), CONTROL_PANEL_WIDTH);
+    const cartPanel = new SmartCartPanel(
+      model.cart,
+      model.isRecordingProperty,
+      getBluetoothStatus(),
+      CONTROL_PANEL_WIDTH,
+    );
     const recordingPanel = new RecordingPanel(model, CONTROL_PANEL_WIDTH);
     const leftColumn = new VBox({
       spacing: COLUMN_SPACING,

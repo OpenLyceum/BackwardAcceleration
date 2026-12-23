@@ -57,6 +57,14 @@ export class RunLibrary {
     return this.showFullRecordingProperty.value ? trace.fullSeries : trace.trimmedSeries;
   }
 
+  /** Fits the time axis to what the graphs show of the current run; leaves it alone when there is none. */
+  public fitTimeToRun(): void {
+    const lastTime = this.seriesFor(this.experimentProperty.value).times.at(-1);
+    if (lastTime !== undefined) {
+      this.scales.fitTime(lastTime);
+    }
+  }
+
   /** Call once per frame. */
   public flush(): void {
     for (const trace of this.traces.values()) {

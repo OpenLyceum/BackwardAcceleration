@@ -54,7 +54,7 @@
     "statusRunning": "En marcha…",
     "statusStopped": "El carrito se detuvo.",
     "statusBumper": "El carrito llegó al tope.",
-    "statusCaught": "El carrito llegó al extremo elevado y fue atrapado.",
+    "statusCaught": "El carrito llegó al extremo izquierdo y fue atrapado.",
     "statusTime": "Se acabó el tiempo.",
     "statusCaughtByHand": "Atrapado.",
     "predictions": "Predicciones",
@@ -78,6 +78,7 @@
     "latePhase": "Final",
     "checkAnswers": "Comprobar con la corrida",
     "noRunToCheck": "Haga el experimento para comprobar.",
+    "noTurnToCheck": "El carrito no dio la vuelta. Empújelo con suavidad y déjelo rodar de regreso.",
     "signPositive": "+",
     "signZero": "0",
     "signNegative": "−",
@@ -88,6 +89,8 @@
     "notConnected": "No conectado",
     "connecting": "Conectando…",
     "connectionLost": "Conexión perdida",
+    "connectionFailed": "No se pudo conectar con el Smart Cart. Compruebe que esté encendido e inténtelo de nuevo.",
+    "noPositionSensor": "Este Smart Cart no tiene sensor de posición.",
     "changeSign": "Cambiar signo",
     "livePositionPattern": "Posición: {{value}} m",
     "record": "Grabar",
@@ -96,6 +99,7 @@
     "showFullRecording": "Mostrar toda la grabación",
     "autoTrim": "Buscar suelta y atrapada",
     "trimFailed": "No se encontró movimiento. ¿Se movió el carrito?",
+    "dataLost": "Se perdieron datos de Bluetooth durante esta corrida. Acérquese y grábela de nuevo.",
     "recordingPattern": "Grabando… {{value}} s",
     "trimHint": "Arrastre los marcadores naranjas para ajustar la suelta y la atrapada.",
     "bluetoothInsecure": "El Bluetooth requiere una página segura (https).",
@@ -113,7 +117,7 @@
   "a11y": {
     "lab": {
       "screenSummary": {
-        "playArea": "Un carrito está sobre una pista de 1,2 metros cuyo extremo izquierdo puede elevarse. Debajo de la pista, unas gráficas muestran la velocidad y la aceleración del carrito en función del tiempo, junto con sus predicciones.",
+        "playArea": "Un carrito está sobre una pista de 1,2 metros cuyo extremo izquierdo puede elevarse. Encima de la pista, unas gráficas muestran la velocidad y la aceleración del carrito en función del tiempo, junto con sus predicciones.",
         "controlArea": "Elija uno de los cinco experimentos del laboratorio, ajuste la pendiente, el freno, el sentido de la flecha y el empujón, y luego suelte o empuje el carrito. Dibuje predicciones en las gráficas, llene la tabla de signos y reproduzca, pause o avance el reloj paso a paso.",
         "interactionHint": "Elija el experimento A, dibuje sus predicciones y presione Soltar."
       },
@@ -156,6 +160,9 @@
         "zoomOutValue": "Alejar el eje vertical",
         "drawMode": "Dibujo en las gráficas",
         "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
+        "signCellCheckedPattern": "{{quantity}}, {{phase}}: {{answer}}, {{result}}",
+        "correct": "correcto",
+        "incorrect": "incorrecto",
         "signCellHelp": "Presione para pasar por más, cero, menos y sin respuesta.",
         "unanswered": "sin respuesta",
         "positive": "positiva",
@@ -171,7 +178,7 @@
       "responses": {
         "runStarted": "Carrito soltado. La corrida ha comenzado.",
         "cartReturned": "Carrito regresado a su posición inicial.",
-        "checkAnswersChecked": "Comprobando las predicciones de signos con la corrida medida.",
+        "checkSummaryPattern": "{{correct}} de {{total}} signos correctos, {{unanswered}} sin respuesta.",
         "checkAnswersUnchecked": "Marcas de comprobación de signos ocultadas.",
         "recordingStarted": "Grabación iniciada.",
         "recordingStopped": "Grabación detenida.",

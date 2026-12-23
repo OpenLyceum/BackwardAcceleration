@@ -19,6 +19,12 @@ import type { Trace } from "../model/Trace.js";
 /** Keyboard step of a trim marker, in view px (the time per px depends on zoom). */
 const MARKER_DRAG_DELTA: number = KINEMATICS_GRAPH_NODE_SETTINGS.MARKER_DRAG_DELTA;
 
+/** The analysis window in recording time, with an open end taken as the last sample. */
+const windowOf = (trace: Trace) => ({
+  start: trace.windowStartProperty.value,
+  end: Math.min(trace.windowEndProperty.value, trace.duration),
+});
+
 export type TrimMarkersOptions = {
   readonly releaseName: TReadOnlyProperty<string>;
   readonly catchName: TReadOnlyProperty<string>;
@@ -92,6 +98,10 @@ export class TrimMarkersLayer extends Node {
     this.catchMarker = createMarker(options.catchName);
 
     const timeFromViewX = (x: number) => clamp(chartTransform.viewToModelX(clamp(x, 0, viewWidth)), 0, MAX_RUN_TIME);
+    // Keyboard steps start from the stored time, never from where the marker happens to be drawn,
+    // and stop at the end of the axis so the focused marker does not disappear.
+    const timeAfterStep = (time: number, deltaX: number) =>
+      clamp(time + chartTransform.viewToModelDeltaX(deltaX), 0, chartTransform.modelXRange.max);
 
     const attach = (marker: Node, isStart: boolean) => {
       const set = (t: number) => {
@@ -99,8 +109,7 @@ export class TrimMarkersLayer extends Node {
         if (trace.isEmpty) {
           return;
         }
-        const end = Math.min(trace.windowEndProperty.value, trace.duration);
-        const start = trace.windowStartProperty.value;
+        const { start, end } = windowOf(trace);
         if (isStart) {
           trace.windowStartProperty.value = clamp(t, 0, end - 0.1);
         } else {
@@ -116,7 +125,10 @@ export class TrimMarkersLayer extends Node {
             keyboardDragDirection: "leftRight",
             dragDelta: MARKER_DRAG_DELTA,
             shiftDragDelta: 1,
-            drag: (_event, listener) => set(timeFromViewX(marker.x + listener.modelDelta.x)),
+            drag: (_event, listener) => {
+              const { start, end } = windowOf(runs.currentTrace);
+              set(timeAfterStep(isStart ? start : end, listener.modelDelta.x));
+            },
           },
         }),
       );
@@ -131,14 +143,17 @@ export class TrimMarkersLayer extends Node {
   public refresh(trace: Trace, showTrim: boolean): void {
     this.shadeBefore.visible = showTrim;
     this.shadeAfter.visible = showTrim;
-    this.releaseMarker.visible = showTrim;
-    this.catchMarker.visible = showTrim;
+    // A marker beyond the end of the (zoomed) axis is hidden rather than drawn at a time it does not have.
+    const { start, end } = windowOf(trace);
+    const axisEnd = this.chartTransform.modelXRange.max;
+    this.releaseMarker.visible = showTrim && start <= axisEnd;
+    this.catchMarker.visible = showTrim && end <= axisEnd;
     if (!showTrim) {
       return;
     }
     const toX = (t: number) => clamp(this.chartTransform.modelToViewX(t), 0, this.viewWidth);
-    const startX = toX(trace.windowStartProperty.value);
-    const endX = toX(Math.min(trace.windowEndProperty.value, trace.duration));
+    const startX = toX(start);
+    const endX = toX(end);
     this.shadeBefore.setRect(0, 0, startX, this.viewHeight);
     this.shadeAfter.setRect(endX, 0, Math.max(0, this.viewWidth - endX), this.viewHeight);
     this.releaseMarker.x = startX;

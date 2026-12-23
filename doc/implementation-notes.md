@@ -40,9 +40,18 @@ stream running while connected. Only position enters this lab's analysis.
 Record clears the selected trace, zeroes the channel and anchors elapsed
 time to the host clock. Samples dated before Record are discarded. A sample
 past 20 s stops the run. Stop also attempts auto-trim and fits the time scale.
-`PositionStreamDecoder` counts missed packets but cannot restore their
-displacements or elapsed sample slots. Check `?showDiagnostics` for packet
-loss when a slope looks wrong.
+A run belongs to the experiment selected at Record, even if another is selected
+before it stops. Showing or hiding the whole recording refits the time scale, so
+the markers are on the axis. Change Sign is disabled while recording.
+`PositionStreamDecoder` advances its clock past missed packets, taking each to
+hold as many samples as the packet after the gap, so later recordings stay
+aligned with the host clock. It cannot restore the lost displacements, and
+a gap of 32 packets or more wraps the sequence number and is undercounted. The
+recording panel warns when packets were lost during a run.
+
+`SmartCartChannel` releases the device after any failed connection and reports
+a `ConnectionError` kind that the panel translates. The original error text
+appears only with `?showDiagnostics`.
 
 `smartCartPeriod` accepts integer milliseconds from 10 to 100 (default 20)
 and affects only hardware. `velocityWindow` and `accelerationWindow` accept

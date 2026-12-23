@@ -54,7 +54,7 @@
     "statusRunning": "Running…",
     "statusStopped": "The cart came to rest.",
     "statusBumper": "The cart reached the bumper.",
-    "statusCaught": "The cart reached the raised end and was caught.",
+    "statusCaught": "The cart reached the left end and was caught.",
     "statusTime": "Time's up.",
     "statusCaughtByHand": "Caught.",
     "predictions": "Predictions",
@@ -78,6 +78,7 @@
     "latePhase": "Late",
     "checkAnswers": "Check against the run",
     "noRunToCheck": "Do the experiment to check.",
+    "noTurnToCheck": "The cart did not turn around. Push it gently and let it roll back.",
     "signPositive": "+",
     "signZero": "0",
     "signNegative": "−",
@@ -88,6 +89,8 @@
     "notConnected": "Not connected",
     "connecting": "Connecting…",
     "connectionLost": "Connection lost",
+    "connectionFailed": "Could not connect to the Smart Cart. Check that it is on, then try again.",
+    "noPositionSensor": "This Smart Cart reported no position sensor.",
     "changeSign": "Change sign",
     "livePositionPattern": "Position: {{value}} m",
     "record": "Record",
@@ -96,6 +99,7 @@
     "showFullRecording": "Show whole recording",
     "autoTrim": "Find release and catch",
     "trimFailed": "No motion found. Did the cart move?",
+    "dataLost": "Bluetooth data were lost during this run. Move closer and record it again.",
     "recordingPattern": "Recording… {{value}} s",
     "trimHint": "Drag the orange markers to adjust release and catch.",
     "bluetoothInsecure": "Bluetooth needs a secure (https) page.",
@@ -113,7 +117,7 @@
   "a11y": {
     "lab": {
       "screenSummary": {
-        "playArea": "A cart sits on a 1.2-metre track whose left end can be raised. Below the track, graphs show the cart's velocity and acceleration against time, together with your predictions.",
+        "playArea": "A cart sits on a 1.2-metre track whose left end can be raised. Above the track, graphs show the cart's velocity and acceleration against time, together with your predictions.",
         "controlArea": "Choose one of the lab's five experiments, adjust the incline, brake, arrow direction and push, then release or push the cart. Draw predictions on the graphs, fill in the sign table, and play, pause or step the clock.",
         "interactionHint": "Choose experiment A, draw your predictions, then press Release."
       },
@@ -156,6 +160,9 @@
         "zoomOutValue": "Zoom out on the vertical axis",
         "drawMode": "Drawing on the graphs",
         "signCellPattern": "{{quantity}}, {{phase}}: {{answer}}",
+        "signCellCheckedPattern": "{{quantity}}, {{phase}}: {{answer}}, {{result}}",
+        "correct": "correct",
+        "incorrect": "incorrect",
         "signCellHelp": "Press to cycle through plus, zero, minus and unanswered.",
         "unanswered": "unanswered",
         "positive": "positive",
@@ -171,7 +178,7 @@
       "responses": {
         "runStarted": "Cart released. Run started.",
         "cartReturned": "Cart returned to its starting position.",
-        "checkAnswersChecked": "Checking sign predictions against the measured run.",
+        "checkSummaryPattern": "{{correct}} of {{total}} signs correct, {{unanswered}} unanswered.",
         "checkAnswersUnchecked": "Sign prediction check marks hidden.",
         "recordingStarted": "Recording started.",
         "recordingStopped": "Recording stopped.",

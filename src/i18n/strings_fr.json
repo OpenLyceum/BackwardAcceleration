@@ -54,7 +54,7 @@
     "statusRunning": "En cours…",
     "statusStopped": "Le chariot s'est arrêté.",
     "statusBumper": "Le chariot a atteint le butoir.",
-    "statusCaught": "Le chariot a atteint l'extrémité surélevée et a été rattrapé.",
+    "statusCaught": "Le chariot a atteint l'extrémité gauche et a été rattrapé.",
     "statusTime": "Temps écoulé.",
     "statusCaughtByHand": "Rattrapé.",
     "predictions": "Prédictions",
@@ -78,6 +78,7 @@
     "latePhase": "Fin",
     "checkAnswers": "Vérifier avec l'essai",
     "noRunToCheck": "Faites l'expérience pour vérifier.",
+    "noTurnToCheck": "Le chariot n'a pas fait demi-tour. Poussez-le doucement et laissez-le redescendre.",
     "signPositive": "+",
     "signZero": "0",
     "signNegative": "−",
@@ -88,6 +89,8 @@
     "notConnected": "Non connecté",
     "connecting": "Connexion…",
     "connectionLost": "Connexion perdue",
+    "connectionFailed": "Impossible de se connecter au Smart Cart. Vérifiez qu'il est allumé, puis réessayez.",
+    "noPositionSensor": "Ce Smart Cart n'a signalé aucun capteur de position.",
     "changeSign": "Inverser le signe",
     "livePositionPattern": "Position : {{value}} m",
     "record": "Enregistrer",
@@ -96,6 +99,7 @@
     "showFullRecording": "Afficher tout l'enregistrement",
     "autoTrim": "Trouver le lâcher et l'arrêt",
     "trimFailed": "Aucun mouvement trouvé. Le chariot a-t-il bougé ?",
+    "dataLost": "Des données Bluetooth ont été perdues pendant cet essai. Rapprochez-vous et recommencez l'enregistrement.",
     "recordingPattern": "Enregistrement… {{value}} s",
     "trimHint": "Faites glisser les repères orange pour ajuster le lâcher et l'arrêt.",
     "bluetoothInsecure": "Le Bluetooth exige une page sécurisée (https).",
@@ -113,7 +117,7 @@
   "a11y": {
     "lab": {
       "screenSummary": {
-        "playArea": "Un chariot repose sur un rail de 1,2 mètre dont l'extrémité gauche peut être surélevée. Sous le rail, des graphiques montrent la vitesse et l'accélération du chariot en fonction du temps, avec vos prédictions.",
+        "playArea": "Un chariot repose sur un rail de 1,2 mètre dont l'extrémité gauche peut être surélevée. Au-dessus du rail, des graphiques montrent la vitesse et l'accélération du chariot en fonction du temps, avec vos prédictions.",
         "controlArea": "Choisissez l'une des cinq expériences du labo, réglez la pente, le frein, le sens de la flèche et la poussée, puis lâchez ou poussez le chariot. Dessinez vos prédictions sur les graphiques, remplissez le tableau des signes, et lancez, mettez en pause ou avancez l'horloge pas à pas.",
         "interactionHint": "Choisissez l'expérience A, dessinez vos prédictions, puis appuyez sur Lâcher."
       },
@@ -156,6 +160,9 @@
         "zoomOutValue": "Zoom arrière sur l'axe vertical",
         "drawMode": "Dessin sur les graphiques",
         "signCellPattern": "{{quantity}}, {{phase}} : {{answer}}",
+        "signCellCheckedPattern": "{{quantity}}, {{phase}} : {{answer}}, {{result}}",
+        "correct": "correct",
+        "incorrect": "incorrect",
         "signCellHelp": "Appuyez pour passer de plus à zéro, à moins, puis à sans réponse.",
         "unanswered": "sans réponse",
         "positive": "positive",
@@ -171,7 +178,7 @@
       "responses": {
         "runStarted": "Chariot lancé. L'essai commence.",
         "cartReturned": "Chariot replacé à sa position de départ.",
-        "checkAnswersChecked": "Vérification des signes prédits avec l'essai mesuré.",
+        "checkSummaryPattern": "{{correct}} signes corrects sur {{total}}, {{unanswered}} sans réponse.",
         "checkAnswersUnchecked": "Marques de vérification des signes masquées.",
         "recordingStarted": "Enregistrement démarré.",
         "recordingStopped": "Enregistrement arrêté.",

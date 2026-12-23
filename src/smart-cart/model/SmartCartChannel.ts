@@ -15,7 +15,8 @@ import {
  * ── Errors never reach the caller ─────────────────────────────────────────────
  * `connect()` resolves even when it fails (pattern from MotionSensor
  * `SensorPositionSource`): the button listener stays synchronous, and every outcome
- * lands on `connectionStateProperty` / `errorMessageProperty` for the panel to show.
+ * lands on `connectionStateProperty` / `connectionErrorProperty` for the panel to show.
+ * Whatever the failure, the device is released, so the cart can be picked again.
  * A cancelled picker returns to DISCONNECTED with no message.
  *
  * ── Streaming, or polling as a fallback ───────────────────────────────────────
@@ -27,7 +28,7 @@ import {
 
 import { BooleanProperty, NumberProperty, Property } from "scenerystack/axon";
 import BackwardAccelerationNamespace from "../../BackwardAccelerationNamespace.js";
-import { DeviceSelectionCancelled, type TSmartCartDevice } from "./SmartCartDevice.js";
+import { DeviceSelectionCancelled, PositionSensorMissing, type TSmartCartDevice } from "./SmartCartDevice.js";
 
 export const ConnectionState = {
   DISCONNECTED: "disconnected",
@@ -36,6 +37,18 @@ export const ConnectionState = {
 } as const;
 
 export type ConnectionStateValue = (typeof ConnectionState)[keyof typeof ConnectionState];
+
+/** What went wrong with the link, for the panel to put into words. */
+export const ConnectionError = {
+  /** An established link dropped. */
+  LOST: "lost",
+  /** The cart connected but has no position sensor. */
+  NO_POSITION_SENSOR: "noPositionSensor",
+  /** Any other failure to connect or start streaming. */
+  FAILED: "failed",
+} as const;
+
+export type ConnectionErrorValue = (typeof ConnectionError)[keyof typeof ConnectionError];
 
 /** A sample as delivered to the model: host time in ms, position after Change Sign, force in N (NaN if absent). */
 export type ChannelSample = {
@@ -52,13 +65,13 @@ export type Clock = () => number;
 export class SmartCartChannel {
   public readonly connectionStateProperty = new Property<ConnectionStateValue>(ConnectionState.DISCONNECTED);
   public readonly deviceNameProperty = new Property<string | null>(null);
-  public readonly errorMessageProperty = new Property<string | null>(null);
+  public readonly connectionErrorProperty = new Property<ConnectionErrorValue | null>(null);
   public readonly changeSignProperty = new BooleanProperty(false);
 
   /** Position as last read, after Change Sign and relative to the last zero, in m. */
   public readonly livePositionProperty = new NumberProperty(0, { units: "m" });
 
-  /** Raw values behind the latest read and the read rate, for `?showDiagnostics`. */
+  /** Raw values behind the latest read and the read rate, or the last error's own text, for `?showDiagnostics`. */
   public readonly diagnosticProperty = new Property<string>("");
 
   /** Called for every successful read while connected. */
@@ -91,7 +104,7 @@ export class SmartCartChannel {
       this.stopPolling();
       this.connectionStateProperty.value = ConnectionState.DISCONNECTED;
       this.deviceNameProperty.value = null;
-      this.errorMessageProperty.value = "disconnected";
+      this.connectionErrorProperty.value = ConnectionError.LOST;
     });
   }
 
@@ -99,11 +112,16 @@ export class SmartCartChannel {
     return this.connectionStateProperty.value === ConnectionState.CONNECTED;
   }
 
+  /** Streamed packets known to be lost since the cart connected. */
+  public get missedPackets(): number {
+    return this.device.missedPackets ?? 0;
+  }
+
   public async connect(): Promise<void> {
     if (this.connectionStateProperty.value !== ConnectionState.DISCONNECTED) {
       return;
     }
-    this.errorMessageProperty.value = null;
+    this.connectionErrorProperty.value = null;
     this.connectionStateProperty.value = ConnectionState.CONNECTING;
     try {
       await this.device.connect();
@@ -121,11 +139,22 @@ export class SmartCartChannel {
       }
       this.connectionStateProperty.value = ConnectionState.CONNECTED;
     } catch (error) {
+      // The device may be connected even though streaming failed to start.
+      await this.device.disconnect().catch(() => undefined);
+      this.deviceNameProperty.value = null;
       this.connectionStateProperty.value = ConnectionState.DISCONNECTED;
       if (!(error instanceof DeviceSelectionCancelled)) {
-        this.errorMessageProperty.value = error instanceof Error ? error.message : String(error);
+        this.reportError(
+          error instanceof PositionSensorMissing ? ConnectionError.NO_POSITION_SENSOR : ConnectionError.FAILED,
+          error,
+        );
       }
     }
+  }
+
+  private reportError(kind: ConnectionErrorValue, error: unknown): void {
+    this.connectionErrorProperty.value = kind;
+    this.diagnosticProperty.value = error instanceof Error ? error.message : String(error);
   }
 
   public async disconnect(): Promise<void> {
@@ -191,7 +220,7 @@ export class SmartCartChannel {
       } catch (error) {
         failures++;
         if (failures >= MAX_FAILURES) {
-          this.errorMessageProperty.value = error instanceof Error ? error.message : String(error);
+          this.reportError(ConnectionError.LOST, error);
           await this.disconnect().catch(() => undefined);
           return;
         }
@@ -210,7 +239,7 @@ export class SmartCartChannel {
     this.device.disconnect().catch(() => undefined);
     this.connectionStateProperty.dispose();
     this.deviceNameProperty.dispose();
-    this.errorMessageProperty.dispose();
+    this.connectionErrorProperty.dispose();
     this.changeSignProperty.dispose();
     this.livePositionProperty.dispose();
     this.diagnosticProperty.dispose();

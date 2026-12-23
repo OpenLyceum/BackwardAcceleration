@@ -98,7 +98,9 @@ export function forceSamples(data: readonly number[]): number[] {
 /**
  * Turns a stream of position packets into timestamped positions. Positions are
  * the running sum of count changes since streaming began; times are sample index
- * × period on the cart's own clock, offset to the host time streaming started.
+ * × period on the cart's own clock, offset to the host time streaming started. A
+ * gap in the sequence numbers advances the clock by the samples that were lost, so
+ * later samples keep their true times; the displacement in the gap cannot be recovered.
  */
 export class PositionStreamDecoder {
   private counts = 0;
@@ -117,12 +119,15 @@ export class PositionStreamDecoder {
 
   public decode(data: readonly number[]): { timeMs: number; position: number }[] {
     const sequence = data[0] ?? 0;
+    const changes = positionCountChanges(data);
     if (this.lastSequence !== null) {
       const expected = (this.lastSequence + 1) % STREAM_SEQUENCE_MODULUS;
-      this.missedPackets += (sequence - expected + STREAM_SEQUENCE_MODULUS) % STREAM_SEQUENCE_MODULUS;
+      const missed = (sequence - expected + STREAM_SEQUENCE_MODULUS) % STREAM_SEQUENCE_MODULUS;
+      this.missedPackets += missed;
+      this.sampleIndex += missed * changes.length;
     }
     this.lastSequence = sequence;
-    return positionCountChanges(data).map((change) => {
+    return changes.map((change) => {
       this.counts += change;
       const sample = {
         timeMs: this.startTimeMs + this.sampleIndex * this.periodMs,

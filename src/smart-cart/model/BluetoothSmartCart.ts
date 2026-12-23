@@ -20,6 +20,7 @@ import { BLUETOOTH_SMART_CART_SETTINGS } from "../../BackwardAccelerationConstan
 
 import {
   DeviceSelectionCancelled,
+  PositionSensorMissing,
   type SmartCartReading,
   type SmartCartStreamSample,
   type TSmartCartDevice,
@@ -92,8 +93,8 @@ type StreamingDevice = InstanceType<ReturnType<typeof createStreamingDeviceClass
 export class BluetoothSmartCart implements TSmartCartDevice {
   private device: StreamingDevice | null = null;
   private readonly disconnectListeners: (() => void)[] = [];
-  private disconnectRequested = false;
   private streamStats = "";
+  private missed = 0;
 
   public get name(): string | null {
     return this.device?.name ?? null;
@@ -101,6 +102,10 @@ export class BluetoothSmartCart implements TSmartCartDevice {
 
   public get diagnostic(): string {
     return this.streamStats;
+  }
+
+  public get missedPackets(): number {
+    return this.missed;
   }
 
   public isConnected(): boolean {
@@ -118,23 +123,29 @@ export class BluetoothSmartCart implements TSmartCartDevice {
     if (chosen === undefined) {
       throw new DeviceSelectionCancelled();
     }
-    await device.connect(chosen);
-    this.disconnectRequested = false;
+    try {
+      await device.connect(chosen);
+    } catch (error) {
+      // It may have failed after the link opened (e.g. during discovery); don't keep hold of the cart.
+      await device.disconnect().catch(() => undefined);
+      throw error;
+    }
+    this.device = device;
     device.on("disconnected", () => {
-      if (!this.disconnectRequested) {
+      // Only the current cart can be lost: not one already released, nor one replaced by another.
+      if (this.device === device) {
+        this.device = null;
         for (const listener of this.disconnectListeners) {
           listener();
         }
       }
     });
-    this.device = device;
   }
 
   public async disconnect(): Promise<void> {
     const device = this.device;
     this.device = null;
     if (device !== null) {
-      this.disconnectRequested = true;
       device.streamHandler = null;
       await device.sendCommand(0, stopSamplingCommand()).catch(() => undefined);
       await device.disconnect();
@@ -150,7 +161,7 @@ export class BluetoothSmartCart implements TSmartCartDevice {
     const positionChannel = channels.find((channel) => channel.sensor_id === POSITION_SENSOR_ID);
     const forceChannel = channels.find((channel) => channel.sensor_id === FORCE_SENSOR_ID);
     if (positionChannel === undefined) {
-      throw new Error("This Smart Cart reported no position sensor");
+      throw new PositionSensorMissing("This Smart Cart reported no position sensor");
     }
     const positionService = positionChannel.id + 1;
     const forceService = forceChannel === undefined ? null : forceChannel.id + 1;
@@ -165,6 +176,7 @@ export class BluetoothSmartCart implements TSmartCartDevice {
     let latestForce = Number.NaN;
     const packetsSinceAck = new Map<number, number>();
     let packets = 0;
+    this.missed = 0;
 
     device.streamHandler = (serviceId, data) => {
       packets++;
@@ -179,7 +191,9 @@ export class BluetoothSmartCart implements TSmartCartDevice {
       if (serviceId === forceService) {
         latestForce = forceSamples(data).at(-1) ?? latestForce;
       } else if (serviceId === positionService) {
-        for (const sample of decoder.decode(data)) {
+        const samples = decoder.decode(data);
+        this.missed = decoder.missedPackets;
+        for (const sample of samples) {
           onSample({ timeMs: sample.timeMs, position: sample.position, force: latestForce });
         }
         this.streamStats = `counts ${decoder.totalCounts} · packets ${packets} · missed ${decoder.missedPackets}`;

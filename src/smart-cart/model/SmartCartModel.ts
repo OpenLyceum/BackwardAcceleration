@@ -17,6 +17,7 @@ import { BooleanProperty, DerivedProperty, type TReadOnlyProperty } from "scener
 import type { TModel } from "scenerystack/joist";
 import { MAX_RUN_TIME } from "../../BackwardAccelerationConstants.js";
 import BackwardAccelerationNamespace from "../../BackwardAccelerationNamespace.js";
+import { EXPERIMENT_PRESETS, Experiment, type ExperimentValue } from "../../common/model/Experiment.js";
 import type { PredictionNotebook } from "../../common/model/PredictionNotebook.js";
 import { RunLibrary } from "../../common/model/RunLibrary.js";
 import type { SmoothingWindows } from "../../common/model/Trace.js";
@@ -40,11 +41,20 @@ export class SmartCartModel implements TModel {
   public readonly isRecordingProperty: TReadOnlyProperty<boolean> = this.isRecordingWritable;
   public readonly canRecordProperty: TReadOnlyProperty<boolean>;
 
-  /** True after a stop when release and catch could not be found (the cart never moved). */
+  /** True when release and catch could not be found in the selected experiment's run (the cart never moved). */
   public readonly trimFailedProperty = new BooleanProperty(false);
+  /** True when Bluetooth packets were lost during the selected experiment's run. */
+  public readonly dataLostProperty = new BooleanProperty(false);
+
+  // Behind the two flags above, which follow the selected experiment.
+  private readonly trimFailures = new Set<ExperimentValue>();
+  private readonly dataLosses = new Set<ExperimentValue>();
 
   private readonly clock: Clock;
   private startTimeMs = 0;
+  /** The experiment being recorded: fixed at Record, even if another one is then selected. */
+  private recordedExperiment: ExperimentValue = Experiment.A;
+  private missedPacketsAtStart = 0;
 
   public constructor(notebook: PredictionNotebook, smoothing: SmoothingWindows, options?: SmartCartModelOptions) {
     this.notebook = notebook;
@@ -74,7 +84,46 @@ export class SmartCartModel implements TModel {
     });
 
     // Switching experiment mid-recording ends the run on the experiment it began with.
-    this.runs.experimentProperty.lazyLink(() => this.stop());
+    this.runs.experimentProperty.lazyLink(() => {
+      this.stop();
+      this.updateFlags();
+      // The experiment's default axis can be shorter than its whole recording.
+      if (this.runs.showFullRecordingProperty.value) {
+        this.runs.fitTimeToRun();
+      }
+    });
+
+    // The whole recording is longer than the trimmed run, and its markers must be on the axis.
+    this.runs.showFullRecordingProperty.lazyLink(() => {
+      if (!this.isRecordingWritable.value) {
+        this.runs.fitTimeToRun();
+      }
+    });
+  }
+
+  private updateFlags(): void {
+    const experiment = this.runs.experimentProperty.value;
+    this.trimFailedProperty.value = this.trimFailures.has(experiment);
+    this.dataLostProperty.value = this.dataLosses.has(experiment);
+  }
+
+  /** Trims one experiment's recording to release → catch, noting whether that worked. */
+  private trim(experiment: ExperimentValue): void {
+    if (this.runs.traceFor(experiment).autoTrim(EXPERIMENT_PRESETS[experiment])) {
+      this.trimFailures.delete(experiment);
+    } else {
+      this.trimFailures.add(experiment);
+    }
+    this.updateFlags();
+  }
+
+  /** Erases the current experiment's run and what was noted about it. */
+  private clearCurrentRun(): void {
+    const experiment = this.runs.experimentProperty.value;
+    this.runs.currentTrace.clear();
+    this.trimFailures.delete(experiment);
+    this.dataLosses.delete(experiment);
+    this.updateFlags();
   }
 
   private onSample(sample: ChannelSample): void {
@@ -89,7 +138,11 @@ export class SmartCartModel implements TModel {
       this.stop();
       return;
     }
-    this.runs.currentTrace.addSample(time, sample.position);
+    if (this.cart.missedPackets > this.missedPacketsAtStart) {
+      this.dataLosses.add(this.recordedExperiment);
+      this.updateFlags();
+    }
+    this.runs.traceFor(this.recordedExperiment).addSample(time, sample.position);
   }
 
   /** Starts a new run of the current experiment, replacing its last one. */
@@ -97,8 +150,9 @@ export class SmartCartModel implements TModel {
     if (!this.canRecordProperty.value || this.isRecordingWritable.value) {
       return;
     }
-    this.runs.currentTrace.clear();
-    this.trimFailedProperty.value = false;
+    this.clearCurrentRun();
+    this.recordedExperiment = this.runs.experimentProperty.value;
+    this.missedPacketsAtStart = this.cart.missedPackets;
     this.cart.zero();
     this.startTimeMs = this.clock();
     this.isRecordingWritable.value = true;
@@ -110,23 +164,22 @@ export class SmartCartModel implements TModel {
       return;
     }
     this.isRecordingWritable.value = false;
-    const trace = this.runs.currentTrace;
-    this.trimFailedProperty.value = !trace.autoTrim(this.runs.currentPreset);
-    this.runs.scales.fitTime(
-      this.runs.showFullRecordingProperty.value ? trace.duration : (trace.trimmedSeries.times.at(-1) ?? 0),
-    );
+    this.trim(this.recordedExperiment);
+    // After a switch the axis belongs to the newly selected experiment.
+    if (this.recordedExperiment === this.runs.experimentProperty.value) {
+      this.runs.fitTimeToRun();
+    }
   }
 
   /** Re-runs the automatic trim on the current experiment's recording. */
   public autoTrim(): void {
-    this.trimFailedProperty.value = !this.runs.currentTrace.autoTrim(this.runs.currentPreset);
+    this.trim(this.runs.experimentProperty.value);
   }
 
   /** Erases the current experiment's run. */
   public clear(): void {
     this.isRecordingWritable.value = false;
-    this.trimFailedProperty.value = false;
-    this.runs.currentTrace.clear();
+    this.clearCurrentRun();
   }
 
   public step(_dt: number): void {
@@ -135,7 +188,9 @@ export class SmartCartModel implements TModel {
 
   public reset(): void {
     this.isRecordingWritable.value = false;
-    this.trimFailedProperty.reset();
+    this.trimFailures.clear();
+    this.dataLosses.clear();
+    this.updateFlags();
     this.runs.reset();
     this.cart.reset();
   }

@@ -44,6 +44,14 @@ describe("smartCartStream", () => {
     expect(decoder.missedPackets).toBe(2);
   });
 
+  it("keeps later samples on time after lost packets", () => {
+    const decoder = new PositionStreamDecoder(20, 0);
+    const packet = (sequence: number) => [sequence, ...le16(1), ...le16(1), ...le16(1)];
+    decoder.decode(packet(0));
+    const samples = decoder.decode(packet(11)); // ten packets of three samples missing
+    expect(samples.map((s) => s.timeMs)).toEqual([660, 680, 700]);
+  });
+
   it("converts raw force on the factory line", () => {
     const [zero, hundred] = forceSamples([0, ...le16(32768), ...le16(1000)]);
     expect(zero).toBeCloseTo(0, 9);

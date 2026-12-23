@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ConnectionState, SmartCartChannel } from "../../src/smart-cart/model/SmartCartChannel.js";
+import { ConnectionError, ConnectionState, SmartCartChannel } from "../../src/smart-cart/model/SmartCartChannel.js";
+import { PositionSensorMissing } from "../../src/smart-cart/model/SmartCartDevice.js";
 import { FakeSmartCart } from "../helpers/FakeSmartCart.js";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 5));
@@ -30,7 +31,22 @@ describe("SmartCartChannel", () => {
     const channel = new SmartCartChannel(device, () => 0, 1);
     await channel.connect();
     expect(channel.connectionStateProperty.value).toBe(ConnectionState.DISCONNECTED);
-    expect(channel.errorMessageProperty.value).toBeNull();
+    expect(channel.connectionErrorProperty.value).toBeNull();
+    channel.dispose();
+  });
+
+  it.each([
+    [new Error("GATT operation failed"), ConnectionError.FAILED],
+    [new PositionSensorMissing(), ConnectionError.NO_POSITION_SENSOR],
+  ])("releases the cart when streaming cannot start (%s)", async (failure, expected) => {
+    const device = new FakeSmartCart();
+    Object.assign(device, { startStreaming: () => Promise.reject(failure) });
+    const channel = new SmartCartChannel(device, () => 0, 1);
+    await channel.connect();
+    expect(channel.connectionStateProperty.value).toBe(ConnectionState.DISCONNECTED);
+    expect(channel.connectionErrorProperty.value).toBe(expected);
+    expect(channel.deviceNameProperty.value).toBeNull();
+    expect(device.isConnected()).toBe(false);
     channel.dispose();
   });
 

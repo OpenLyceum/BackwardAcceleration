@@ -90,8 +90,9 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 | `tests/common/cartPhysics.test.ts` | g·h/L on an incline, B ≈ 2×A, brake opposes v both ways, static hold, E turns around with constant a |
 | `tests/common/kinematics.test.ts` | Differentiator exact on a parabola; robust to encoder quantisation |
 | `tests/common/motionAnalysis.test.ts` | Release / catch found for release-from-rest, braked push, and up-and-down runs; phase signs |
-| `tests/lab/LabModel.test.ts` | Experiments A–E end to end through the sampled trace |
-| `tests/smart-cart/*.test.ts` | Stream protocol decoding, channel connect / zero / Change Sign, model record → auto-trim |
+| `tests/lab/LabModel.test.ts` | Experiments A–E end to end through the sampled trace, incl. all sign-table phases |
+| `tests/smart-cart/*.test.ts` | Stream protocol decoding, channel connect / zero / Change Sign, model record → auto-trim, lost packets, experiment switches |
+| `tests/common/SignTableNode.test.ts` | Accessible names and check summary of the sign table |
 | `tests/memory-leak.test.ts` | `describeDisposalLeaks` for sketch, sign table, notebook, scales, trace, run library, preferences, Smart Cart model |
 | `tests/fuzz/fuzz.spec.ts` | Template-owned pointer + keyboard fuzz |
 

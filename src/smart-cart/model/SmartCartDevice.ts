@@ -9,6 +9,9 @@
 /** Thrown when the student dismisses the browser's device picker. Not a failure. */
 export class DeviceSelectionCancelled extends Error {}
 
+/** Thrown when the connected cart has no position sensor to stream. */
+export class PositionSensorMissing extends Error {}
+
 /** One reading: position in m from the cart's power-on origin, force in N; null when not reported. */
 export type SmartCartReading = {
   readonly position: number | null;
@@ -45,6 +48,9 @@ export interface TSmartCartDevice {
   startStreaming?(periodMs: number, onSample: (sample: SmartCartStreamSample) => void): Promise<void>;
 
   stopStreaming?(): Promise<void>;
+
+  /** Streamed packets known to have been lost since streaming began; absent when the device cannot tell. */
+  readonly missedPackets?: number;
 
   /** Raw stream statistics for `?showDiagnostics`, or empty. */
   readonly diagnostic?: string;

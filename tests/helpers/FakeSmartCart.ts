@@ -15,6 +15,7 @@ export class FakeSmartCart implements TSmartCartDevice {
   public position = 0.5;
   public connected = false;
   public cancel = false;
+  public missedPackets = 0;
   public get name() {
     return this.connected ? "Smart Cart 000-001" : null;
   }

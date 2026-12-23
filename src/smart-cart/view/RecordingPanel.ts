@@ -46,7 +46,15 @@ export class RecordingPanel extends BackwardAccelerationPanel {
       baseColor: BackwardAccelerationColors.incorrectColorProperty,
       content: new Text(recordLabelProperty, {
         font: BUTTON_FONT,
-        fill: BackwardAccelerationColors.accentButtonTextColorProperty,
+        // The disabled button turns light grey, on which the accent (white) label would vanish.
+        fill: new DerivedProperty(
+          [
+            model.canRecordProperty,
+            BackwardAccelerationColors.accentButtonTextColorProperty,
+            BackwardAccelerationColors.controlSurfaceTextColorProperty,
+          ],
+          (enabled, accentText, lightSurfaceText) => (enabled ? accentText : lightSurfaceText),
+        ),
         maxWidth: RECORDING_PANEL_SETTINGS.RECORD_BUTTON_MAX_WIDTH,
       }),
       enabledProperty: model.canRecordProperty,
@@ -120,6 +128,20 @@ export class RecordingPanel extends BackwardAccelerationPanel {
     model.trimFailedProperty.link((failed) => {
       trimFailed.visible = failed;
     });
+    const dataLost = new RichText(labels.dataLostStringProperty, {
+      font: new PhetFont(RECORDING_PANEL_SETTINGS.TRIM_FAILED_FONT_SIZE),
+      fill: BackwardAccelerationColors.warningColorProperty,
+      lineWrap: innerWidth,
+      accessibleParagraph: labels.dataLostStringProperty,
+    });
+    const dataLostUtterance = new Utterance();
+    model.dataLostProperty.link((lost) => {
+      dataLost.visible = lost;
+      if (lost) {
+        dataLostUtterance.alert = labels.dataLostStringProperty.value;
+        recordButton.addAccessibleContextResponse(dataLostUtterance);
+      }
+    });
 
     super(
       new VBox({
@@ -129,6 +151,7 @@ export class RecordingPanel extends BackwardAccelerationPanel {
           new HBox({ spacing: RECORDING_PANEL_SETTINGS.ITEM_1_SPACING, children: [recordButton, clearButton] }),
           recordingText,
           trimFailed,
+          dataLost,
           fullRecordingCheckbox,
           autoTrimButton,
           trimHint,

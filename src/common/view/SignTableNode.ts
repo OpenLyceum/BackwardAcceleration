@@ -7,12 +7,20 @@ import { SIGN_TABLE_NODE_SETTINGS } from "../../BackwardAccelerationConstants.js
  * up", "at the peak", and "moving down"; for the others, early / middle / late in
  * the run. Each cell is a button that cycles ? → + → 0 → −. With "Check against
  * the run" on, every answered cell is marked right or wrong against the measured
- * run's signs (see motionAnalysis.phaseSigns).
+ * run's signs (see motionAnalysis.phaseSigns), in the cell's accessible name as well
+ * as beside it, and turning the check on announces how many are right.
  *
  * The cells follow the selected experiment: each experiment keeps its own answers.
  */
 
-import { DerivedProperty, DynamicProperty, Multilink, type TProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import {
+  DerivedProperty,
+  DynamicProperty,
+  Multilink,
+  Property,
+  type TProperty,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
@@ -24,7 +32,7 @@ import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../Back
 import { BACKWARD_ACCELERATION_CHECKBOX_OPTIONS } from "../BackwardAccelerationControlOptions.js";
 import { BackwardAccelerationPanel } from "../BackwardAccelerationPanel.js";
 import { EXPERIMENT_PRESETS, EXPERIMENTS } from "../model/Experiment.js";
-import { type PhaseSigns, phaseSigns, Sign } from "../model/motionAnalysis.js";
+import { lacksTurningPoint, type PhaseSigns, phaseSigns, Sign } from "../model/motionAnalysis.js";
 import type { PredictionNotebook } from "../model/PredictionNotebook.js";
 import type { RunLibrary } from "../model/RunLibrary.js";
 import { type CellAnswer, SignTable } from "../model/SignTable.js";
@@ -36,6 +44,15 @@ const MARK_FONT = new PhetFont({ size: SIGN_TABLE_NODE_SETTINGS.MARK_FONT_SIZE, 
 const CELL_WIDTH: number = SIGN_TABLE_NODE_SETTINGS.CELL_WIDTH;
 const ROW_LABEL_WIDTH: number = SIGN_TABLE_NODE_SETTINGS.ROW_LABEL_WIDTH;
 const HEADER_WIDTH: number = SIGN_TABLE_NODE_SETTINGS.HEADER_WIDTH;
+
+/** Outcome of checking one cell; null while not checking, unanswered, or without a run to check against. */
+type CellResult = "correct" | "incorrect" | null;
+
+type Cell = {
+  readonly button: RectangularPushButton;
+  readonly mark: Text;
+  readonly resultProperty: Property<CellResult>;
+};
 
 export class SignTableNode extends BackwardAccelerationPanel {
   public readonly focusOrder: readonly Node[];
@@ -74,13 +91,13 @@ export class SignTableNode extends BackwardAccelerationPanel {
 
     // Measured signs of the current run (null when there is no usable run).
     let measured: PhaseSigns | null = null;
-    const marks: Text[] = [];
 
     const cellNode = (
       row: "velocity" | "acceleration",
       phase: number,
       quantityName: TReadOnlyProperty<string>,
-    ): { button: RectangularPushButton; mark: Text } => {
+    ): Cell => {
+      const resultProperty = new Property<CellResult>(null);
       const cellProperty: TProperty<CellAnswer> = new DynamicProperty<CellAnswer, CellAnswer, SignTable>(
         tableProperty,
         {
@@ -104,17 +121,35 @@ export class SignTableNode extends BackwardAccelerationPanel {
           cellProperty,
           quantityName,
           phaseNames[phase] as TReadOnlyProperty<string>,
+          resultProperty,
           a11y.signCellPatternStringProperty,
+          a11y.signCellCheckedPatternStringProperty,
+          a11y.correctStringProperty,
+          a11y.incorrectStringProperty,
           a11y.positiveStringProperty,
           a11y.zeroStringProperty,
           a11y.negativeStringProperty,
           a11y.unansweredStringProperty,
         ],
-        (answer, quantity, phaseName, pattern, plus, zero, minus, unanswered) =>
-          StringUtils.fillIn(pattern, {
+        (
+          answer,
+          quantity,
+          phaseName,
+          result,
+          pattern,
+          checkedPattern,
+          correct,
+          incorrect,
+          plus,
+          zero,
+          minus,
+          unanswered,
+        ) =>
+          StringUtils.fillIn(result === null ? pattern : checkedPattern, {
             quantity,
             phase: phaseName,
             answer: wordFor(answer, plus, zero, minus, unanswered),
+            result: result === "correct" ? correct : incorrect,
           }),
       );
       const button: RectangularPushButton = new RectangularPushButton({
@@ -132,7 +167,14 @@ export class SignTableNode extends BackwardAccelerationPanel {
         },
       });
       const mark = new Text("", { font: MARK_FONT });
-      return { button, mark };
+      resultProperty.link((result) => {
+        mark.string = result === null ? "" : result === "correct" ? "✓" : "✗";
+        mark.fill =
+          result === "correct"
+            ? BackwardAccelerationColors.correctColorProperty
+            : BackwardAccelerationColors.incorrectColorProperty;
+      });
+      return { button, mark, resultProperty };
     };
 
     // Phase names wrap onto two lines rather than shrink.
@@ -145,7 +187,7 @@ export class SignTableNode extends BackwardAccelerationPanel {
         maxHeight: SIGN_TABLE_NODE_SETTINGS.HEADER_MAX_HEIGHT,
       });
 
-    const rows: { button: RectangularPushButton; mark: Text }[][] = [
+    const rows: Cell[][] = [
       [0, 1, 2].map((phase) => cellNode("velocity", phase, labels.velocityStringProperty)),
       [0, 1, 2].map((phase) => cellNode("acceleration", phase, labels.accelerationStringProperty)),
     ];
@@ -156,7 +198,7 @@ export class SignTableNode extends BackwardAccelerationPanel {
       xAlign: "center",
       rows: [
         [null, ...phaseNames.map(header)],
-        ...rows.map((cells, r) => [
+        ...rows.map((rowCells, r) => [
           new RichText(r === 0 ? labels.velocityStringProperty : labels.accelerationStringProperty, {
             font: HEADER_FONT,
             fill: textFill,
@@ -164,23 +206,37 @@ export class SignTableNode extends BackwardAccelerationPanel {
             maxWidth: ROW_LABEL_WIDTH + SIGN_TABLE_NODE_SETTINGS.GRID_MAX_WIDTH_OFFSET,
             layoutOptions: { xAlign: "left" },
           }),
-          ...cells.map(
+          ...rowCells.map(
             ({ button, mark }) =>
               new VBox({ spacing: 0, children: [button, mark], excludeInvisibleChildrenFromBounds: false }),
           ),
         ]),
       ],
     });
-    for (const row of rows) {
-      for (const cell of row) {
-        marks.push(cell.mark);
-      }
-    }
+    const cells = rows.flat();
 
     const checkProperty = new DynamicProperty<boolean, boolean, SignTable>(tableProperty, {
       derive: (table) => table.checkProperty,
       bidirectional: true,
     });
+    // Shown, and announced, instead of a result when there is nothing to check against.
+    const lacksTurnProperty = new Property(false);
+    const cannotCheckProperty = new DerivedProperty(
+      [lacksTurnProperty, labels.noTurnToCheckStringProperty, labels.noRunToCheckStringProperty],
+      (lacksTurn, noTurn, noRun) => (lacksTurn ? noTurn : noRun),
+    );
+    const tallyProperty = new Property<{ correct: number; unanswered: number } | null>(null);
+    const checkSummaryProperty = new DerivedProperty(
+      [tallyProperty, responses.checkSummaryPatternStringProperty, cannotCheckProperty],
+      (tally, pattern, cannotCheck) =>
+        tally === null
+          ? cannotCheck
+          : StringUtils.fillIn(pattern, {
+              correct: tally.correct,
+              total: cells.length,
+              unanswered: tally.unanswered,
+            }),
+    );
     const checkbox = new Checkbox(
       checkProperty,
       new Text(labels.checkAnswersStringProperty, {
@@ -190,14 +246,15 @@ export class SignTableNode extends BackwardAccelerationPanel {
       }),
       {
         ...BACKWARD_ACCELERATION_CHECKBOX_OPTIONS,
-        accessibleContextResponseChecked: responses.checkAnswersCheckedStringProperty,
+        accessibleContextResponseChecked: checkSummaryProperty,
         accessibleContextResponseUnchecked: responses.checkAnswersUncheckedStringProperty,
       },
     );
-    const noRunText = new Text(labels.noRunToCheckStringProperty, {
+    const cannotCheckText = new RichText(cannotCheckProperty, {
       font: new PhetFont(SIGN_TABLE_NODE_SETTINGS.NO_RUN_TEXT_FONT_SIZE),
       fill: BackwardAccelerationColors.warningColorProperty,
-      maxWidth: width - SIGN_TABLE_NODE_SETTINGS.NO_RUN_TEXT_MAX_WIDTH_OFFSET,
+      lineWrap: width - SIGN_TABLE_NODE_SETTINGS.NO_RUN_TEXT_MAX_WIDTH_OFFSET,
+      accessibleParagraph: cannotCheckProperty,
     });
 
     super(
@@ -212,7 +269,7 @@ export class SignTableNode extends BackwardAccelerationPanel {
           }),
           grid,
           checkbox,
-          noRunText,
+          cannotCheckText,
         ],
       }),
       { minWidth: width, maxWidth: width, isDisposable: false },
@@ -221,24 +278,26 @@ export class SignTableNode extends BackwardAccelerationPanel {
     const update = () => {
       const experiment = runs.experimentProperty.value;
       const series = runs.traceFor(experiment).trimmedSeries;
-      measured = phaseSigns(series.velocities, series.accelerations, EXPERIMENT_PRESETS[experiment].reverses);
+      const reverses = EXPERIMENT_PRESETS[experiment].reverses;
+      measured = phaseSigns(series.velocities, series.accelerations, reverses);
+      lacksTurnProperty.value = lacksTurningPoint(series.velocities, series.accelerations, reverses);
       const checking = checkProperty.value;
-      noRunText.visible = checking && measured === null;
+      cannotCheckText.visible = checking && measured === null;
       const table = tableProperty.value;
       const answers = [...table.velocityCells, ...table.accelerationCells].map((cell) => cell.value);
       const truth = measured === null ? null : [...measured.velocity, ...measured.acceleration];
-      marks.forEach((mark, i) => {
+      cells.forEach((cell, i) => {
         const answer = answers[i] ?? null;
-        if (!checking || truth === null || answer === null) {
-          mark.string = "";
-          return;
-        }
-        const right = answer === truth[i];
-        mark.string = right ? "✓" : "✗";
-        mark.fill = right
-          ? BackwardAccelerationColors.correctColorProperty
-          : BackwardAccelerationColors.incorrectColorProperty;
+        cell.resultProperty.value =
+          !checking || truth === null || answer === null ? null : answer === truth[i] ? "correct" : "incorrect";
       });
+      tallyProperty.value =
+        truth === null
+          ? null
+          : {
+              correct: answers.filter((answer, i) => answer !== null && answer === truth[i]).length,
+              unanswered: answers.filter((answer) => answer === null).length,
+            };
     };
     runs.dataChangedEmitter.addListener(update);
     Multilink.multilink([runs.experimentProperty, checkProperty], update);
@@ -249,6 +308,6 @@ export class SignTableNode extends BackwardAccelerationPanel {
       }
     }
 
-    this.focusOrder = [...rows.flat().map((cell) => cell.button), checkbox];
+    this.focusOrder = [...cells.map((cell) => cell.button), checkbox];
   }
 }
