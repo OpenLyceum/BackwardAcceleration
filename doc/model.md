@@ -47,7 +47,8 @@ $\Delta s=u\Delta t+\tfrac12 a_s\Delta t^2$, splitting at a stop to reassess fri
 The cart is 0.16 m long. Its centre starts at 0.15 m in A/B, 0.20 m in C
 and 1.00 m in D/E. Students can move it and choose a push speed of 0.1–1.5 m/s.
 The run begins when the hand lets go and ends at either track limit, on Catch,
-after 0.4 s at rest or after 20 s.
+after 0.4 s at rest or after 20 s. That wait is only the test for a stop: the run
+shown and checked ends when the cart stopped.
 
 ## From encoder to graph
 
@@ -59,7 +60,9 @@ coordinate. Its default sampling period is also 20 ms.
 Both graphs use least-squares slopes. Velocity uses five position samples
 spanning 0.08 s at the default rate. Acceleration uses eleven velocity samples
 spanning 0.20 s. Windows centre on the sample where possible, slide inward at
-the ends and shrink for short records. Preferences offers 5, 11 or 21 samples
+the ends and shrink for short records. Where the velocity window is off centre, the
+slope at the sample comes from a least-squares parabola, so a constant acceleration stays level
+to the ends of the run. Preferences offers 5, 11 or 21 samples
 for acceleration. The track vectors show the instantaneous model quantities,
 so near a stop they can differ from the graphs. The encoder measures motion
 along the track even when gravity contributes to a stationary accelerometer reading.
@@ -86,7 +89,8 @@ The check uses medians from the trimmed run, treating magnitudes up to
 0.05 m/s and 0.08 m/s² as zero. A–D use thirds by sample count. E uses
 the ascent, turn and descent, assigning zero velocity at the turn and
 taking acceleration from the two samples bracketing the sign change.
-The check needs at least nine samples and, for E, an interior turn.
+The check needs at least nine samples and, for E, an interior turn. A run of E
+that never turned gets a message saying so.
 
 ## Simplifications and assumptions
 

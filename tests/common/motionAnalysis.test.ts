@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXPERIMENT_PRESETS } from "../../src/common/model/Experiment.js";
 import { differentiate } from "../../src/common/model/kinematics.js";
-import { findRunWindow, phaseSigns, Sign } from "../../src/common/model/motionAnalysis.js";
+import { findRunWindow, lacksTurningPoint, phaseSigns, Sign } from "../../src/common/model/motionAnalysis.js";
 
 const DT = 0.02;
 
@@ -94,6 +94,14 @@ describe("phaseSigns", () => {
     const signs = phaseSigns(velocities, accelerations, false);
     expect(signs?.acceleration).toEqual([Sign.POSITIVE, Sign.POSITIVE, Sign.POSITIVE]);
     expect(signs?.velocity[0]).toBe(Sign.NEGATIVE);
+  });
+
+  it("tells a run that never turned from no run at all", () => {
+    const stillRising = Array.from({ length: 40 }, (_, i) => 1 - i * 0.007);
+    const accelerations = stillRising.map(() => -0.35);
+    expect(lacksTurningPoint(stillRising, accelerations, true)).toBe(true);
+    expect(lacksTurningPoint(stillRising, accelerations, false)).toBe(false);
+    expect(lacksTurningPoint([], [], true)).toBe(false);
   });
 
   it("needs enough samples", () => {

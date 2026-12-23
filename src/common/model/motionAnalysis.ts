@@ -207,3 +207,19 @@ export function phaseSigns(
     ],
   };
 }
+
+/**
+ * True when there is a run to look at but, although the experiment calls for a
+ * turning point, phaseSigns could not find one (E pushed too hard, or caught early).
+ */
+export function lacksTurningPoint(
+  velocities: readonly number[],
+  accelerations: readonly number[],
+  reverses: boolean,
+): boolean {
+  return (
+    reverses &&
+    velocities.length >= MOTION_ANALYSIS_SETTINGS.MIN_PHASE_SAMPLES &&
+    phaseSigns(velocities, accelerations, reverses) === null
+  );
+}

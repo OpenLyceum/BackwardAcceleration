@@ -147,7 +147,7 @@ export class Trace {
     }
     const times = this.times.slice(start, end + 1).map((t) => t - timeOffset);
     const positions = this.positions.slice(start, end + 1);
-    const velocities = differentiate(times, positions, this.smoothing.velocityWindowProperty.value);
+    const velocities = differentiate(times, positions, this.smoothing.velocityWindowProperty.value, true);
     const accelerations = differentiate(times, velocities, this.smoothing.accelerationWindowProperty.value);
     return { times, positions, velocities, accelerations };
   }

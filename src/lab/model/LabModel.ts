@@ -28,7 +28,8 @@ import {
  *   RUNNING   released (or let go after the push) at t = 0; the clock advances
  *             while playing
  *   FINISHED  the cart came to rest, reached the bumper (low end), was caught at
- *             the raised end, or ran for MAX_RUN_TIME
+ *             the raised end, or ran for MAX_RUN_TIME. A run that comes to rest is
+ *             trimmed to the moment the cart stopped
  * The push itself is not simulated: the run starts the instant the hand lets go,
  * which is where the handout tells students to start graphing.
  */
@@ -243,6 +244,12 @@ export class LabModel implements TModel {
   }
 
   private finish(reason: RunEndValue): void {
+    // Graph and check only the motion, not the cart standing still afterwards.
+    // A cart that never moved at all keeps its whole (flat) recording.
+    const stopTime = this.runTimeProperty.value - this.restTime;
+    if (this.restTime > 0 && stopTime > LAB_MODEL_SETTINGS.SAMPLE_TIME_EPSILON) {
+      this.runs.currentTrace.windowEndProperty.value = stopTime;
+    }
     this.trackVelocityProperty.value = 0;
     this.runEndProperty.value = reason;
     this.runStateProperty.value = RunState.FINISHED;
@@ -284,15 +291,19 @@ export class LabModel implements TModel {
       remaining -= h;
       this.runTimeProperty.value += h;
 
-      if (next.position >= MAX_CART_POSITION || next.position <= MIN_CART_POSITION) {
-        this.trackPositionProperty.value = Math.min(MAX_CART_POSITION, Math.max(MIN_CART_POSITION, next.position));
-        this.recordSamplesUpTo(this.runTimeProperty.value);
-        this.finish(next.position >= MAX_CART_POSITION ? RunEnd.BUMPER : RunEnd.CAUGHT);
-        return;
-      }
-      this.trackPositionProperty.value = next.position;
+      this.trackPositionProperty.value = Math.min(MAX_CART_POSITION, Math.max(MIN_CART_POSITION, next.position));
       this.trackVelocityProperty.value = next.velocity;
       this.recordSamplesUpTo(this.runTimeProperty.value);
+
+      // An end of the track stops the cart only if it is moving toward it; a cart may start, or stand, there.
+      if (next.position >= MAX_CART_POSITION && next.velocity > 0) {
+        this.finish(RunEnd.BUMPER);
+        return;
+      }
+      if (next.position <= MIN_CART_POSITION && next.velocity < 0) {
+        this.finish(RunEnd.CAUGHT);
+        return;
+      }
 
       this.restTime = next.velocity === 0 ? this.restTime + h : 0;
       if (this.restTime >= REST_TIME_TO_FINISH) {

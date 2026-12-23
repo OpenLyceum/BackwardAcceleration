@@ -7,9 +7,9 @@ import {
   VELOCITY_WINDOW,
 } from "../../src/BackwardAccelerationConstants.js";
 import { Experiment, type ExperimentValue } from "../../src/common/model/Experiment.js";
-import { phaseSigns, Sign } from "../../src/common/model/motionAnalysis.js";
+import { lacksTurningPoint, phaseSigns, Sign } from "../../src/common/model/motionAnalysis.js";
 import { PredictionNotebook } from "../../src/common/model/PredictionNotebook.js";
-import { LabModel, RunEnd, RunState } from "../../src/lab/model/LabModel.js";
+import { LabModel, MIN_CART_POSITION, RunEnd, RunState } from "../../src/lab/model/LabModel.js";
 
 function createModel() {
   return new LabModel(new PredictionNotebook(), {
@@ -56,11 +56,53 @@ describe("LabModel", () => {
     const model = createModel();
     const c = run(model, Experiment.C);
     expect(model.runEndProperty.value).toBe(RunEnd.REST);
-    expect(phaseSigns(c.velocities, c.accelerations, false)?.acceleration[1]).toBe(Sign.NEGATIVE);
-    expect(c.velocities[2]).toBeGreaterThan(0);
+    // In every phase: the run ends when the cart stops, not after it has stood still.
+    expect(phaseSigns(c.velocities, c.accelerations, false)).toEqual({
+      velocity: [Sign.POSITIVE, Sign.POSITIVE, Sign.POSITIVE],
+      acceleration: [Sign.NEGATIVE, Sign.NEGATIVE, Sign.NEGATIVE],
+    });
     const d = run(model, Experiment.D);
-    expect(d.velocities[2]).toBeLessThan(0);
-    expect(phaseSigns(d.velocities, d.accelerations, false)?.acceleration[1]).toBe(Sign.POSITIVE);
+    expect(phaseSigns(d.velocities, d.accelerations, false)).toEqual({
+      velocity: [Sign.NEGATIVE, Sign.NEGATIVE, Sign.NEGATIVE],
+      acceleration: [Sign.POSITIVE, Sign.POSITIVE, Sign.POSITIVE],
+    });
+  });
+
+  it("a constant acceleration reads the same at both ends of the run", () => {
+    const model = createModel();
+    for (const experiment of [Experiment.A, Experiment.B, Experiment.C]) {
+      const { accelerations } = run(model, experiment);
+      const inner = middle(accelerations);
+      const expected = inner.reduce((sum, a) => sum + a, 0) / inner.length;
+      const meanOf = (values: readonly number[]) => values.reduce((sum, a) => sum + a, 0) / values.length;
+      expect(Math.abs(meanOf(accelerations.slice(0, 6)) / expected - 1)).toBeLessThan(0.05);
+      expect(Math.abs(meanOf(accelerations.slice(-6)) / expected - 1)).toBeLessThan(0.05);
+    }
+  });
+
+  it("a cart released at the far left of a level track just stands there", () => {
+    const model = createModel();
+    model.inclineHeightProperty.value = 0;
+    model.startPositionProperty.value = MIN_CART_POSITION;
+    model.go();
+    for (let i = 0; i < 60 && model.runStateProperty.value === RunState.RUNNING; i++) {
+      model.step(1 / 60);
+    }
+    expect(model.runEndProperty.value).toBe(RunEnd.REST);
+    expect(model.runs.currentTrace.length).toBeGreaterThan(10);
+  });
+
+  it("E pushed too hard reaches the end of the track without turning", () => {
+    const model = createModel();
+    model.runs.experimentProperty.value = Experiment.E;
+    model.pushSpeedProperty.value = 1;
+    model.go();
+    for (let i = 0; i < 60 * 5 && model.runStateProperty.value === RunState.RUNNING; i++) {
+      model.step(1 / 60);
+    }
+    expect(model.runEndProperty.value).toBe(RunEnd.CAUGHT);
+    const { velocities, accelerations } = model.runs.currentTrace.trimmedSeries;
+    expect(lacksTurningPoint(velocities, accelerations, true)).toBe(true);
   });
 
   it("E: a is negative throughout, even while the cart speeds up on the way down", () => {
